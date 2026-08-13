@@ -1,1 +1,2 @@
 /manage.py linguist-generated
+*.html linguist-language=HTMLDjango
