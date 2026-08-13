@@ -22,7 +22,7 @@ jobs:
           cache: pip
       - name: Install dependencies
         run: pip install -r requirements.txt -r requirements-dev.txt
-      - name: Check pre-commit rules
-        run: pre-commit run --all-files
       - name: Test
         run: ./manage.py test
+      - name: Check pre-commit rules
+        run: pre-commit run --all-files
