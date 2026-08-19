@@ -27,6 +27,7 @@ class User(AbstractUser):
 
     PICTURE_WIDTH = 500
     PICTURE_HEIGHT = 500
+    IDENTICON_PIXEL_SIZE = 50
     picture = models.ImageField(_("picture"), blank=True)
 
     birthday = models.DateField(_("birthday"), blank=True, null=True)
