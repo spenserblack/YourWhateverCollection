@@ -40,3 +40,14 @@ For example, your collection structure can look like this:
       - Description (large text input)
       - Difficulty (star rating)
       - Hours to beat (number)
+
+## Development
+
+1. Activate your virtual environment
+2. Set up your dependencies:
+   ```shell
+   python -m pip install -U pip
+   pip install -r requirements.txt -r requirements-dev.txt
+   pre-commit install
+   ```
+3. Copy [`.env.example`](./.env.example) to `.env` (or make a symbolic link)

@@ -12,18 +12,23 @@ https://docs.djangoproject.com/en/6.1/ref/settings/
 
 from pathlib import Path
 
+from ._env import Env
+
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
+
+Env.load_dotenv(BASE_DIR / ".env")
+env = Env({"DEBUG": Env.as_bool}, "YWC")
 
 
 # Quick-start development settings - unsuitable for production
 # See https://docs.djangoproject.com/en/6.1/howto/deployment/checklist/
 
 # SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = "django-insecure-q7$bmi4@e59$^(b3(76d)s=u@8=plvc8oauj1rw--dc5=ghwc4"
+SECRET_KEY = env["SECRET_KEY"]
 
 # SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = True
+DEBUG = env.get("DEBUG", False)
 
 ALLOWED_HOSTS = []
 
