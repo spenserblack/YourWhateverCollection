@@ -1,9 +1,38 @@
+__all__ = (
+    "User",
+    "picture_upload_to",
+    "picture_thumbnail_upload_to",
+    "identicon_upload_to",
+    "identicon_thumbnail_upload_to",
+)
+
+from io import BytesIO
+
 from django.contrib.auth.models import AbstractUser
+from django.core.files import File
 from django.db import models
 from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
+from PIL import Image
 
+from ..utils.identicon import identicon
 from ..validators import ForbiddenUsernameValidator, UsernameValidator
+
+
+def picture_upload_to(instance: "User", filename: str):
+    return f"users/{instance.username}/picture/{filename}"
+
+
+def picture_thumbnail_upload_to(instance: "User", filename: str):
+    return f"users/{instance.username}/picture-thumbnail/{filename}"
+
+
+def identicon_upload_to(instance: "User", filename: str):
+    return f"users/{instance.username}/identicon/{filename}"
+
+
+def identicon_thumbnail_upload_to(instance: "User", filename: str):
+    return f"users/{instance.username}/identicon-thumbnail/{filename}"
 
 
 class User(AbstractUser):
@@ -28,7 +57,28 @@ class User(AbstractUser):
     PICTURE_WIDTH = 500
     PICTURE_HEIGHT = 500
     IDENTICON_PIXEL_SIZE = 50
-    picture = models.ImageField(_("picture"), blank=True)
+    IDENTICON_FORMAT = "PNG"
+    picture = models.ImageField(
+        _("picture"), blank=True, null=True, upload_to=picture_upload_to
+    )
+    identicon = models.ImageField(
+        _("identicon"), editable=False, upload_to=identicon_upload_to
+    )
+
+    THUMBNAIL_WIDTH = 100
+    THUMBNAIL_HEIGHT = 100
+
+    picture_thumbnail = models.ImageField(
+        _("picture thumbnail"),
+        editable=False,
+        null=True,
+        upload_to=picture_thumbnail_upload_to,
+    )
+    identicon_thumbnail = models.ImageField(
+        _("identicon thumbnail"),
+        editable=False,
+        upload_to=identicon_thumbnail_upload_to,
+    )
 
     birthday = models.DateField(_("birthday"), blank=True, null=True)
 
@@ -38,9 +88,63 @@ class User(AbstractUser):
         now = timezone.now()
         return now.date() - self.birthday
 
+    def get_picture(self):
+        """
+        Gets the user's picture, defaulting to the identicon.
+        """
+        return self.picture or self.identicon
+
+    def get_thumbnail(self):
+        """
+        Get's the user's picture thumbnail, defaulting to the identicon's thumbnail.
+        """
+        return self.picture_thumbnail or self.identicon_thumbnail
+
+    @classmethod
+    def _make_thumbnail(cls, image: Image.Image):
+        thumbnail = image.copy()
+        thumbnail.thumbnail((cls.THUMBNAIL_WIDTH, cls.THUMBNAIL_HEIGHT))
+        return thumbnail
+
+    def create_identicon(self):
+        """
+        Creates an identicon image and its thumbnail.
+
+        ``username`` should be set before calling this.
+        """
+        if not self.username:
+            raise ValueError("username must be set")
+        image = identicon(
+            self.PICTURE_WIDTH,
+            self.PICTURE_HEIGHT,
+            self.IDENTICON_PIXEL_SIZE,
+            self.username,
+        )
+        thumbnail = self._make_thumbnail(image)
+
+        return (image, thumbnail)
+
+    def set_identicon(self):
+        """
+        Creates and saves the identicon for the user.
+        """
+        identicon, thumbnail = self.create_identicon()
+        identicon_file = BytesIO()
+        thumbnail_file = BytesIO()
+        identicon.save(identicon_file, self.IDENTICON_FORMAT)
+        thumbnail.save(thumbnail_file, self.IDENTICON_FORMAT)
+        identicon_wrapper = File(identicon_file)
+        thumbnail_wrapper = File(thumbnail_file)
+        self.identicon.save(f"identicon.{self.IDENTICON_FORMAT}", identicon_wrapper)
+        self.identicon_thumbnail.save(
+            f"thumbnail.{self.IDENTICON_FORMAT}", thumbnail_wrapper
+        )
+
     # NOTE: Unrequire the email field.
     REQUIRED_FIELDS = []
 
     def clean(self):
         super().clean()
         self.name = self.name.strip()
+        if not self.identicon:
+            self.set_identicon()
