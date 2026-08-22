@@ -68,20 +68,20 @@ class WordValidator:
 @deconstructible
 class ForbiddenUsernameValidator(WordValidator):
     words = {
-        "settings",
-        "core",
-        "static",
-        "files",
         "-",
-        "redirect",
-        "media",
-        "login",
+        "core",
+        "files",
         "log-in",
-        "logout",
         "log-out",
+        "login",
+        "logout",
+        "media",
+        "redirect",
         "register",
-        "signup",
+        "settings",
         "sign-up",
+        "signup",
+        "static",
     }
     message = _("That username is reserved.")
     inverse_match = True
