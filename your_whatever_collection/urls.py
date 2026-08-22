@@ -21,6 +21,7 @@ from django.urls import include, path
 
 urlpatterns = [
     path("admin/", admin.site.urls),
+    # NOTE: See https://docs.djangoproject.com/en/6.0/topics/auth/default/#module-django.contrib.auth.views
     path("accounts/login/", auth_views.LoginView.as_view(), name="login"),
     path("", include("main.urls")),
 ]
