@@ -1,5 +1,6 @@
 {
   "recommendations": [
+    "batisteo.vscode-django",
     "editorconfig.editorconfig",
     "github.vscode-github-actions",
     "ms-python.python"
