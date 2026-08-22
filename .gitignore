@@ -217,8 +217,19 @@ __marimo__/
 # Streamlit
 .streamlit/secrets.toml
 
-# Where media files are stored in development
+# Where media and static files are stored in development
 /media/
+/staticfiles/
 
 # Default output of identicon preview
 /identicon.png
+
+# Node files
+node_modules/
+# We don't want to show too much favoritism to a package manager.
+package-lock.json
+yarn.lock
+pnpm-lock.yaml
+
+# Built assets
+/static/css/

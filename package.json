@@ -1,0 +1,29 @@
+{
+  "name": "YourWhateverCollection",
+  "private": true,
+  "version": "0.0.0",
+  "description": "Private Node.js package environment for YourWhateverCollection.",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "build-css": "sass --source-map --style=compressed scss/:static/css"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "AGPL-3.0",
+  "type": "module",
+  "devEngines": {
+    "runtime": {
+      "name": "node",
+      "version": ">= 24.18.0",
+      "onFail": "download"
+    },
+    "packageManager": {
+      "name": "pnpm",
+      "version": "^11",
+      "onFail": "download"
+    }
+  },
+  "devDependencies": {
+    "sass": "^1.103.1"
+  }
+}

@@ -51,3 +51,12 @@ For example, your collection structure can look like this:
    pre-commit install
    ```
 3. Copy [`.env.example`](./.env.example) to `.env` (or make a symbolic link)
+4. Make sure you are set up with a Node.js package manager. While [npm][npm]'s,
+   [yarn][yarn]'s, and [pnpm][pnpm]'s lock files [are ignored](./.gitignore) to avoid
+   *requiring* one specific package manager, most development occurs using [pnpm][pnpm].
+
+   Call the install command (e.g. `pnpm i`) for your preferred Node package manager.
+
+[npm]: https://www.npmjs.com/
+[pnpm]: https://pnpm.io/
+[yarn]: https://yarnpkg.com/

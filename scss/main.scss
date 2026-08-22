@@ -1,0 +1,32 @@
+$font-family: Georgia, 'Times New Roman', Times, serif;
+
+$dark-theme: (
+  "bg": #333,
+  "fg": #EEE,
+  "primary": #DCF,
+);
+$light-theme: (
+  "bg": #EEE,
+  "fg": #333,
+  "primary": #86F,
+);
+
+@mixin theme-vars($theme) {
+  @each $name, $color in $theme {
+    --#{$name}: #{$color};
+  }
+}
+
+:root {
+  font-family: $font-family;
+  // NOTE We'll default to dark, unless we know that the user prefers light.
+  @include theme-vars($dark-theme);
+  color: var(--fg);
+  background-color: var(--bg);
+}
+
+@media (prefers-color-scheme: light) {
+  :root {
+    @include theme-vars($light-theme);
+  }
+}
