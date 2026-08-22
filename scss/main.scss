@@ -4,11 +4,13 @@ $dark-theme: (
   "bg": #333,
   "fg": #EEE,
   "primary": #DCF,
+  "primary-contrast": #000,
 );
 $light-theme: (
   "bg": #EEE,
   "fg": #333,
   "primary": #86F,
+  "primary-contrast": #FFF,
 );
 
 @mixin theme-vars($theme) {
@@ -28,5 +30,16 @@ $light-theme: (
 @media (prefers-color-scheme: light) {
   :root {
     @include theme-vars($light-theme);
+  }
+}
+
+button,
+.button {
+  cursor: pointer;
+  padding: 0.5rem 0.75rem;
+
+  &.primary {
+    background-color: var(--primary);
+    color: var(--primary-contrast);
   }
 }
