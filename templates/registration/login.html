@@ -1,0 +1,9 @@
+{% extends "registration/base.html" %}
+{% block main %}
+  <form method="POST">
+    {{ form }}
+    {% csrf_token %}
+    <a class="button secondary" href="{% url 'main:index' %}">Back</a>
+    <button type="submit" class="primary">Log in</button>
+  </form>
+{% endblock main %}

@@ -10,6 +10,14 @@
   </head>
   <body>
     {% block body %}
+      <header>
+        <nav>
+          <h1>YourWhateverCollection</h1>
+          <ul>
+            <li><a class="button primary" href="{% url 'login' %}">Login</a></li>
+          </ul>
+        </nav>
+      </header>
       <main>
         {% block main %}{% endblock main %}
       </main>
