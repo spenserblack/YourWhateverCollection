@@ -148,3 +148,6 @@ class User(AbstractUser):
         self.name = self.name.strip()
         if not self.identicon:
             self.set_identicon()
+
+    def __str__(self):
+        return self.display_name or self.get_username()
