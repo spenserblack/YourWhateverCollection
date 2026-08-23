@@ -14,7 +14,17 @@
         <nav>
           <h1>YourWhateverCollection</h1>
           <ul>
-            <li><a class="button primary" href="{% url 'login' %}">Login</a></li>
+            {% if request.user.is_authenticated %}
+              <li>
+                <form method="POST" action="{% url 'logout' %}">
+                  {% csrf_token %}
+                  <input type="hidden" value="{{ request.path }}">
+                  <button type="submit" class="secondary">Logout</button>
+                </form>
+              </li>
+            {% else %}
+              <li><a class="button primary" href="{% url 'login' %}">Login</a></li>
+            {% endif %}
           </ul>
         </nav>
       </header>
