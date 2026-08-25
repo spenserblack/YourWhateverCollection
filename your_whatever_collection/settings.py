@@ -10,6 +10,7 @@ For the full list of settings and their values, see
 https://docs.djangoproject.com/en/6.1/ref/settings/
 """
 
+import os
 from pathlib import Path
 
 from ._env import Env
@@ -31,6 +32,20 @@ SECRET_KEY = env["SECRET_KEY"]
 DEBUG = env.get("DEBUG", False)
 
 ALLOWED_HOSTS = []
+CSRF_TRUSTED_ORIGINS = []
+
+# NOTE: Django applications running in a codespace will receive requests from this
+#       domain.
+if os.getenv("CODESPACES") == "true":
+    # NOTE: We're in a codespace, and we should permit requests from this domain.
+    # NOTE: This assumes that we're using the default port 8000, and that the codespace
+    #       has properly configured the correct environment variables.
+    _codespace_domain = "https://{name}-{port}.{domain}".format(
+        name=os.environ["CODESPACE_NAME"],
+        port="8000",
+        domain=os.environ["GITHUB_CODESPACES_PORT_FORWARDING_DOMAIN"],
+    )
+    CSRF_TRUSTED_ORIGINS = [*CSRF_TRUSTED_ORIGINS, _codespace_domain]
 
 
 # Application definition
