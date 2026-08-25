@@ -16,14 +16,14 @@
           <ul>
             {% if request.user.is_authenticated %}
               <li>
-                <form method="POST" action="{% url 'logout' %}">
+                <form method="POST" action="{% url 'main:logout' %}">
                   {% csrf_token %}
                   <input type="hidden" value="{{ request.path }}">
                   <button type="submit" class="secondary">Logout</button>
                 </form>
               </li>
             {% else %}
-              <li><a class="button primary" href="{% url 'login' %}">Login</a></li>
+              <li><a class="button primary" href="{% url 'main:login' %}">Login</a></li>
             {% endif %}
           </ul>
         </nav>

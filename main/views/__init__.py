@@ -1,6 +1,8 @@
-__all__ = ("index",)
+__all__ = ("index", "UserLoginView", "UserLogoutView")
 
 from django.shortcuts import render
+
+from .users import UserLoginView, UserLogoutView
 
 
 def index(request):
