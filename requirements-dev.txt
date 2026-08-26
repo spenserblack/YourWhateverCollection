@@ -1,1 +1,5 @@
+# NOTE: model-bakery drops compatibility for Django releases without a major version
+#       bump, so we'll stick to exact versions.
+# TODO: 1.24.0 only officially supports 6.0, so this needs to be bumped when available.
+model-bakery==1.24.0
 pre-commit>=4.6.2,<5
