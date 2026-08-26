@@ -33,7 +33,22 @@ class TestForbiddenUsernameValidator(TestCase):
         # NOTE: This test asserts the stability of the list of invalid names, to ensure
         #       we never accidentally make an invalid name valid.
         validator = ForbiddenUsernameValidator()
-        invalid = {"settings", "core", "static", "files", "-", "redirect"}
+        invalid = {
+            "-",
+            "core",
+            "files",
+            "log-in",
+            "log-out",
+            "login",
+            "logout",
+            "media",
+            "redirect",
+            "register",
+            "settings",
+            "sign-up",
+            "signup",
+            "static",
+        }
 
         for username in invalid:
             with self.subTest("It should raise a validation error", username=username):
