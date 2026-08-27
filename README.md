@@ -13,7 +13,7 @@ Each stat has a label, type, optional description, and optional help text. These
 - Small text input. Single-line, never more than 255 characters.
 - Large text input. Can be multiple lines.
 - Number.
-- Star rating. Maximum number of stars is dynamically defined.
+- Star rating.
 - Date, time, and datetime input.
 - URL.
 

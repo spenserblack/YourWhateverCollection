@@ -1,0 +1,52 @@
+__all__ = ("Item",)
+
+from django.db import models
+from django.utils.translation import gettext_lazy as _
+
+from .collection import Collection
+from .shared import BaseVisibilityChoices
+from .user import User
+
+
+class Item(models.Model):
+    collection = models.ForeignKey(
+        Collection,
+        on_delete=models.CASCADE,
+        verbose_name=_("collection"),
+        related_name="items",
+        related_query_name="item",
+    )
+
+    NAME_LENGTH = 100
+    name = models.CharField(_("name"), max_length=NAME_LENGTH, unique=True)
+    slug = models.SlugField(_("slug"), max_length=NAME_LENGTH, unique=True)
+
+    created_at = models.DateTimeField(_("created at"), auto_now_add=True)
+    created_by = models.ForeignKey(
+        User,
+        on_delete=models.PROTECT,
+        verbose_name=_("created by"),
+        related_name="created_items",
+        related_query_name="created_item",
+    )
+    last_updated_at = models.DateTimeField(_("last updated at"), auto_now=True)
+    last_updated_by = models.ForeignKey(
+        User,
+        on_delete=models.PROTECT,
+        verbose_name=_("last updated by"),
+        related_name="+",
+    )
+
+    VisibilityChoices = BaseVisibilityChoices
+
+    visibility = models.CharField(
+        _("visibility"),
+        max_length=max(len(value) for value in VisibilityChoices.values),
+        choices=VisibilityChoices.choices,
+        help_text=_(
+            "Who can see the collection. Hint: it's a good idea to set a work-in-progress to private."
+        ),
+    )
+
+    def __str__(self):
+        return self.name
