@@ -1,7 +1,8 @@
-__all__ = ("index", "UserLoginView", "UserLogoutView")
+__all__ = ("index", "CollectionDetailView", "UserLoginView", "UserLogoutView")
 
 from django.shortcuts import render
 
+from .collections import CollectionDetailView
 from .users import UserLoginView, UserLogoutView
 
 

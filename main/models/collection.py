@@ -1,6 +1,7 @@
 __all__ = ("Collection",)
 
 from django.db import models
+from django.urls import reverse
 from django.utils.functional import cached_property
 from django.utils.translation import gettext_lazy as _
 
@@ -81,6 +82,12 @@ class Collection(models.Model):
         collection, separated by ``sep``.
         """
         return sep.join(str(collection) for collection in self.downwards_relations)
+
+    def get_absolute_url(self):
+        collections = [
+            (collection.pk, collection.slug) for collection in self.downwards_relations
+        ]
+        return reverse("main:collection-detail", kwargs={"collections": collections})
 
     def __str__(self):
         return self.name
