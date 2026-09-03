@@ -18,7 +18,6 @@ erDiagram
     }
     Collection {
         string name
-        string description
         datetime created_at
         datetime last_updated_by
         enum visibility
