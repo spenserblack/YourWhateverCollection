@@ -18,6 +18,8 @@ erDiagram
     }
     Collection {
         string name
+        string item_name
+        string item_name_plural
         datetime created_at
         datetime last_updated_by
         enum visibility

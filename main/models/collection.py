@@ -3,10 +3,19 @@ __all__ = ("Collection",)
 from django.db import models
 from django.urls import reverse
 from django.utils.functional import cached_property
+from django.utils.translation import gettext
 from django.utils.translation import gettext_lazy as _
 
 from .shared import BaseVisibilityChoices
 from .user import User
+
+
+def default_item_name():
+    return gettext("item")
+
+
+def default_item_name_plural():
+    return gettext("items")
 
 
 class Collection(models.Model):
@@ -23,6 +32,19 @@ class Collection(models.Model):
     NAME_LENGTH = 100
     name = models.CharField(_("name"), max_length=NAME_LENGTH, unique=True)
     slug = models.SlugField(_("slug"), max_length=NAME_LENGTH, unique=True)
+
+    item_name = models.CharField(
+        _("item name"),
+        max_length=32,
+        default=default_item_name,
+        help_text=_("What are items in this collection called?"),
+    )
+    item_name_plural = models.CharField(
+        _("plural item name"),
+        max_length=32,
+        default=default_item_name_plural,
+        help_text=_("What is a group of items in this collection called?"),
+    )
 
     created_at = models.DateTimeField(_("created at"), auto_now_add=True)
     created_by = models.ForeignKey(
