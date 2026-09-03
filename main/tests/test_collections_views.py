@@ -1,9 +1,73 @@
 from django.contrib.auth.models import Permission
 from django.contrib.contenttypes.models import ContentType
 from django.test import TestCase
+from django.urls import reverse_lazy
 from model_bakery import baker
 
 from ..models import Collection, User
+
+
+class TestCollectionListView(TestCase):
+    url = reverse_lazy("main:collection-list")
+
+    def test_unauthenticated_visibility(self):
+        """
+        It shows a list of public collections.
+        """
+
+        public_collection = baker.make(
+            Collection,
+            name="Test Public Collection",
+            visibility=Collection.VisibilityChoices.PUBLIC,
+        )
+        private_collection = baker.make(
+            Collection,
+            name="Test Private Collection",
+            visibility=Collection.VisibilityChoices.PRIVATE,
+        )
+        response = self.client.get(self.url)
+
+        with self.subTest("Public collections are visible without authenticating"):
+            self.assertContains(response, public_collection.name)
+
+        with self.subTest("Private collections are hidden"):
+            self.assertNotContains(response, private_collection.name)
+
+    def test_authenticated_visibility(self):
+        """
+        It shows a list of public and owned collections.
+        """
+
+        user = baker.make(User)
+        public_collection = baker.make(
+            Collection,
+            name="Test Public Collection",
+            visibility=Collection.VisibilityChoices.PUBLIC,
+        )
+        owned_private_collection = baker.make(
+            Collection,
+            name="My Private Collection",
+            visibility=Collection.VisibilityChoices.PRIVATE,
+            created_by=user,
+        )
+        other_private_collection = baker.make(
+            Collection,
+            name="Their Private Collection",
+            visibility=Collection.VisibilityChoices.PRIVATE,
+        )
+        self.client.force_login(user)
+        response = self.client.get(self.url)
+
+        with self.subTest("Public collections are always visible"):
+            self.assertContains(response, public_collection.name)
+
+        with self.subTest("Private collections are visible to the owner"):
+            self.assertContains(response, owned_private_collection.name)
+
+        with self.subTest(
+            "Private collections are hidden from authenticated users who are not owners"
+        ):
+            self.assertNotContains(response, other_private_collection.name)
 
 
 class TestCollectionDetailView(TestCase):

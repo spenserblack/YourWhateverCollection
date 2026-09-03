@@ -9,6 +9,11 @@ register_converter(converters.MultiplePkAndSlugConverter, "pks-and-slugs")
 urlpatterns = (
     path("", views.index, name="index"),
     path(
+        "collections/",
+        views.CollectionListView.as_view(),
+        name="collection-list",
+    ),
+    path(
         "collections/<pks-and-slugs:collections>/",
         views.CollectionDetailView.as_view(),
         name="collection-detail",
