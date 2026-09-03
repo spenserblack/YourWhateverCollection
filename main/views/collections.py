@@ -5,7 +5,6 @@ Views related to collections.
 __all__ = ("CollectionDetailView", "CollectionListView")
 
 from django.db.models import QuerySet
-from django.shortcuts import get_object_or_404
 from django.views.generic import DetailView, ListView
 
 from ..models import Collection as CollectionModel
@@ -16,7 +15,11 @@ class _ViewCollectionMixin:
 
     def get_queryset(self):
         user = self.request.user
-        base_qs: QuerySet[CollectionModel] = super().get_queryset()
+        base_qs: QuerySet[CollectionModel] = (
+            super()
+            .get_queryset()
+            .select_related("parent_item", "parent_item__collection")
+        )
         if user.has_perm("main.view_collection"):
             return base_qs
         # NOTE: All users should be able to view all public collections
@@ -35,16 +38,9 @@ class CollectionListView(_ViewCollectionMixin, ListView):
     def get_queryset(self):
         # NOTE: We only want to show top-level collections. Subcollections can be shown
         #       in the details page.
-        return super().get_queryset().filter(parent__isnull=True)
+        return super().get_queryset().filter(parent_item__isnull=True)
 
 
 class CollectionDetailView(_ViewCollectionMixin, DetailView):
     context_object_name = "collection"
-
-    def get_object(self, queryset=None):
-        if queryset is None:
-            queryset = self.get_queryset()
-
-        pks_and_slugs: list[tuple[int, str]] = self.kwargs["collections"]
-        pk, slug = pks_and_slugs[-1]
-        return get_object_or_404(queryset, pk=pk, slug=slug)
+    query_pk_and_slug = True

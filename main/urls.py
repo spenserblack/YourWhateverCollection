@@ -1,10 +1,8 @@
-from django.urls import path, register_converter
+from django.urls import path
 
-from . import converters, views
+from . import views
 
 app_name = "main"
-
-register_converter(converters.MultiplePkAndSlugConverter, "pks-and-slugs")
 
 urlpatterns = (
     path("", views.index, name="index"),
@@ -14,7 +12,12 @@ urlpatterns = (
         name="collection-list",
     ),
     path(
-        "collections/<pks-and-slugs:collections>/",
+        "collections/<int:pk>-<slug:slug>/",
+        views.CollectionDetailView.as_view(),
+        name="collection-detail",
+    ),
+    path(
+        "collections/<int:parent_item__collection__pk>-<slug:parent_item__collection__slug>/<int:parent_item__pk>-<slug:parent_item__slug>/<int:pk>-<slug:slug>/",
         views.CollectionDetailView.as_view(),
         name="collection-detail",
     ),

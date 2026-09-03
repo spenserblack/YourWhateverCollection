@@ -61,8 +61,8 @@ erDiagram
     StatUrl {
         string value
     }
-    Collection ||--o{ Collection : contains
     Collection ||--o{ Item : has
+    Item }o--|| Collection : "is a sub-collection of"
     Collection ||--o{ StatDefinition : "is defined by"
     Item ||--o{ Stat : has
     Stat ||--o| StatInteger : is

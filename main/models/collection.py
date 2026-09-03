@@ -2,7 +2,6 @@ __all__ = ("Collection",)
 
 from django.db import models
 from django.urls import reverse
-from django.utils.functional import cached_property
 from django.utils.translation import gettext
 from django.utils.translation import gettext_lazy as _
 
@@ -19,12 +18,12 @@ def default_item_name_plural():
 
 
 class Collection(models.Model):
-    parent = models.ForeignKey(
-        "self",
-        on_delete=models.SET_NULL,
+    parent_item = models.ForeignKey(
+        "Item",
+        on_delete=models.CASCADE,
         null=True,
         blank=True,
-        verbose_name=_("parent collection"),
+        verbose_name=_("parent item"),
         related_name="subcollections",
         related_query_name="subcollection",
     )
@@ -73,43 +72,81 @@ class Collection(models.Model):
         ),
     )
 
-    def _upwards_relations_iter(self):
+    @staticmethod
+    def _identify(value):
+        return value
+
+    def _upwards_relations_iter(self, on_collection=None, on_item=None):
         """
-        Returns an iterator from (and including) this collection, up to the top non-null
-        collection.
+        Returns an iterator from (and including) this collection and its parent item, up
+        to the top non-null collection.
+
+        ``on_collection`` will be called on a ``Collection``, and ``on_item`` will be
+        called on an ``Item``.
         """
+        if on_collection is None:
+            on_collection = self._identify
+        if on_item is None:
+            on_item = self._identify
+        # NOTE: This will result in infinite looping if there is a circular relation.
+        # TODO: Detect circular relations (maybe lazily do it by depth) and return early
+        #       or raise an exception?
         collection: Collection = self
-        while collection is not None:
-            yield collection
-            collection = collection.parent
+        while True:
+            yield on_collection(collection)
+            parent_item = collection.parent_item
+            if parent_item is None:
+                return
+            yield on_item(parent_item)
+            collection = collection = parent_item.collection
 
-    @cached_property
-    def upwards_relations(self):
-        """
-        Returns a list from (and including) this collection, up to the top non-null
-        collection.
-        """
-        return list(self._upwards_relations_iter())
+    @staticmethod
+    def _stringify_collection(collection):
+        return collection.name
 
-    @cached_property
-    def downwards_relations(self):
-        """
-        Returns a list from the top collection down to (and including) this collection.
-        """
-        return list(reversed(self.upwards_relations))
+    @staticmethod
+    def _stringify_item(item):
+        return item.name
 
     def as_path(self, sep=" / "):
         """
         Returns the collection name as a path from the top collection to this
         collection, separated by ``sep``.
+
+        Ideally, this should not be called repeatedly.
         """
-        return sep.join(str(collection) for collection in self.downwards_relations)
+        upwards_segments = self._upwards_relations_iter(
+            self._stringify_collection, self._stringify_item
+        )
+        return sep.join(
+            str(collection) for collection in reversed(list(upwards_segments))
+        )
+
+    def get_absolute_url_kwargs(self):
+        return {"pk": self.pk, "slug": self.slug}
+
+    def get_relative_url_kwargs(self):
+        kwargs = self.get_absolute_url_kwargs()
+        if self.parent_item is not None:
+            kwargs.update(
+                {
+                    "parent_item__pk": self.parent_item.pk,
+                    "parent_item__slug": self.parent_item.slug,
+                    "parent_item__collection__pk": self.parent_item.collection.pk,
+                    "parent_item__collection__slug": self.parent_item.collection.slug,
+                }
+            )
+        return kwargs
 
     def get_absolute_url(self):
-        collections = [
-            (collection.pk, collection.slug) for collection in self.downwards_relations
-        ]
-        return reverse("main:collection-detail", kwargs={"collections": collections})
+        return reverse("main:collection-detail", kwargs=self.get_absolute_url_kwargs())
+
+    def get_relative_url(self):
+        """
+        This provides an alternative to the absolute URL. It is less efficient, but more
+        descriptive, including the parent content in the URL.
+        """
+        return reverse("main:collection-detail", kwargs=self.get_relative_url_kwargs())
 
     def __str__(self):
         return self.name
