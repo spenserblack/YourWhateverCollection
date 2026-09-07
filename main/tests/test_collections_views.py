@@ -3,6 +3,7 @@ from django.contrib.auth.models import Permission
 from django.contrib.contenttypes.models import ContentType
 from django.test import TestCase
 from django.urls import reverse_lazy
+from django.utils.html import format_html_join
 from model_bakery import baker
 
 from ..models import Collection, User
@@ -69,6 +70,52 @@ class TestCollectionListView(TestCase):
             "Private collections are hidden from authenticated users who are not owners"
         ):
             self.assertNotContains(response, other_private_collection.name)
+
+    def test_browse_form(self):
+        collection_1 = baker.make(
+            Collection,
+            name="My Collection 1",
+            slug="my-collection-1",
+            visibility=Collection.VisibilityChoices.PUBLIC,
+        )
+        collection_2 = baker.make(
+            Collection,
+            name="My Collection 2",
+            slug="my-collection-2",
+            visibility=Collection.VisibilityChoices.PUBLIC,
+        )
+
+        tests = [
+            (
+                "Ordering by name ascending",
+                {"browse-order_by": "name"},
+                format_html_join(
+                    "",
+                    '<li><a href="{}">{}</a></li>',
+                    [
+                        (collection_1.get_absolute_url(), collection_1.name),
+                        (collection_2.get_absolute_url(), collection_2.name),
+                    ],
+                ),
+            ),
+            (
+                "Ordering by name descending",
+                {"browse-order_by": "name", "browse-descending": True},
+                format_html_join(
+                    "",
+                    '<li><a href="{}">{}</a></li>',
+                    [
+                        (collection_2.get_absolute_url(), collection_2.name),
+                        (collection_1.get_absolute_url(), collection_1.name),
+                    ],
+                ),
+            ),
+        ]
+
+        for message, data, expected in tests:
+            with self.subTest(message, data=data):
+                response = self.client.get(self.url, data)
+                self.assertContains(response, expected, count=1, html=True)
 
 
 class TestCollectionDetailView(TestCase):

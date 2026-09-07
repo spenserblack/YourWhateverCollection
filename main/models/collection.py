@@ -19,6 +19,13 @@ def default_item_name_plural():
 
 
 class Collection(models.Model):
+    ORDERABLE_FIELDS = (
+        ("name", _("Name")),
+        ("created_at", _("Created at")),
+        ("last_updated_at", _("Last updated at")),
+    )
+    DEFAULT_ORDER_FIELD = "name"
+
     parent_item = models.ForeignKey(
         "Item",
         on_delete=models.CASCADE,
@@ -147,3 +154,6 @@ class Collection(models.Model):
 
     def __str__(self):
         return self.name
+
+    class Meta:
+        ordering = ("name",)

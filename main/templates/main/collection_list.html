@@ -8,6 +8,10 @@
       <a class="button primary" href="{% url 'main:collection-create' %}">Create</a>
     </div>
   </div>
+  <form method="GET">
+    {{ browse_form }}
+    <button type="submit" class="primary">Search</button>
+  </form>
   {% if collections %}
     <ul class="collections">
       {% for collection in collections %}

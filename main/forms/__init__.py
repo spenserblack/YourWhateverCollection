@@ -1,3 +1,3 @@
-__all__ = ("CollectionForm",)
+__all__ = ("CollectionForm", "CollectionBrowseForm")
 
-from .collections import CollectionForm
+from .collections import CollectionBrowseForm, CollectionForm

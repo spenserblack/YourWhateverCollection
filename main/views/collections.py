@@ -11,7 +11,7 @@ from django.db.models import QuerySet
 from django.utils.text import slugify
 from django.views.generic import CreateView, DetailView, ListView
 
-from ..forms import CollectionForm
+from ..forms import CollectionBrowseForm, CollectionForm
 from ..models import Collection as CollectionModel
 
 
@@ -39,11 +39,34 @@ class _ViewCollectionMixin:
 
 class CollectionListView(_ViewCollectionMixin, ListView):
     context_object_name = "collections"
+    browse_form_class = CollectionBrowseForm
+    browse_form_prefix = "browse"
+
+    @override
+    def setup(self, request, *args, **kwargs):
+        super().setup(request, *args, **kwargs)
+        if request.GET:
+            self.browse_form = self.browse_form_class(
+                request.GET, prefix=self.browse_form_prefix
+            )
+            self.use_browse_form = self.browse_form.is_valid()
+        else:
+            self.browse_form = self.browse_form_class(prefix=self.browse_form_prefix)
+            self.use_browse_form = False
 
     def get_queryset(self):
         # NOTE: We only want to show top-level collections. Subcollections can be shown
         #       in the details page.
-        return super().get_queryset().filter(parent_item__isnull=True)
+        qs = super().get_queryset().filter(parent_item__isnull=True)
+        if self.use_browse_form:
+            return self.browse_form.get_queryset(qs)
+        return qs
+
+    @override
+    def get_context_data(self, *args, **kwargs):
+        context = super().get_context_data(*args, **kwargs)
+        context["browse_form"] = self.browse_form
+        return context
 
 
 class CollectionDetailView(_ViewCollectionMixin, DetailView):
