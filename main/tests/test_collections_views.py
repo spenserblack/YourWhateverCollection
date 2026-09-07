@@ -1,3 +1,4 @@
+from django.conf import settings
 from django.contrib.auth.models import Permission
 from django.contrib.contenttypes.models import ContentType
 from django.test import TestCase
@@ -138,3 +139,33 @@ class TestCollectionDetailView(TestCase):
                 self.client.force_login(user)
                 response = self.client.get(url)
                 self.assertEqual(response.status_code, status_code)
+
+
+class TestCollectionCreateView(TestCase):
+    url = reverse_lazy("main:collection-create")
+
+    def test_unauthenticated(self):
+        """
+        It redirects to the login page.
+        """
+        response = self.client.get(self.url)
+        self.assertRedirects(response, f"{settings.LOGIN_URL}?next={self.url}")
+
+    def test_post(self):
+        user = baker.make(settings.AUTH_USER_MODEL, username="testuser")
+        self.client.force_login(user)
+        data = {
+            "name": "My Favorite Movies",
+            "item_name": "movie",
+            "item_name_plural": "movies",
+            "visibility": Collection.VisibilityChoices.PRIVATE,
+        }
+        response = self.client.post(self.url, data)
+        collection = Collection.objects.latest("created_at")
+
+        with self.subTest("It redirects to the collection's page"):
+            self.assertRedirects(response, collection.get_absolute_url())
+
+        for field, value in data.items():
+            with self.subTest("It saves the field's value", field=field):
+                self.assertEqual(getattr(collection, field), value)

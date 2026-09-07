@@ -21,6 +21,11 @@ urlpatterns = (
         views.CollectionDetailView.as_view(),
         name="collection-detail",
     ),
+    path(
+        "collections/new/",
+        views.CollectionCreateView.as_view(),
+        name="collection-create",
+    ),
     path("users/login/", views.UserLoginView.as_view(), name="login"),
     path("users/logout/", views.UserLogoutView.as_view(), name="logout"),
 )

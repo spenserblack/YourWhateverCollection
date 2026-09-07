@@ -1,0 +1,9 @@
+{% extends "main/base.html" %}
+{% block main %}
+  <h2>New collection</h2>
+  <form method="POST">
+    {% csrf_token %}
+    {{ form }}
+    <button type="submit" class="primary">Create</button>
+  </form>
+{% endblock main %}

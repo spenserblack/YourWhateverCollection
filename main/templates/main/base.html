@@ -13,6 +13,7 @@
       <header>
         <nav>
           <h1><a href="{% url 'main:index' %}">YourWhateverCollection</a></h1>
+          <a href="{% url 'main:collection-list' %}">Collections</a>
         </nav>
         <div class="account-controls">
           {% if request.user.is_authenticated %}

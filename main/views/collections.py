@@ -2,11 +2,16 @@
 Views related to collections.
 """
 
-__all__ = ("CollectionDetailView", "CollectionListView")
+__all__ = ("CollectionDetailView", "CollectionListView", "CollectionCreateView")
 
+from typing import override
+
+from django.contrib.auth.mixins import LoginRequiredMixin
 from django.db.models import QuerySet
-from django.views.generic import DetailView, ListView
+from django.utils.text import slugify
+from django.views.generic import CreateView, DetailView, ListView
 
+from ..forms import CollectionForm
 from ..models import Collection as CollectionModel
 
 
@@ -44,3 +49,15 @@ class CollectionListView(_ViewCollectionMixin, ListView):
 class CollectionDetailView(_ViewCollectionMixin, DetailView):
     context_object_name = "collection"
     query_pk_and_slug = True
+
+
+class CollectionCreateView(LoginRequiredMixin, CreateView):
+    model = CollectionModel
+    form_class = CollectionForm
+
+    @override
+    def form_valid(self, form: CollectionForm):
+        form.instance.slug = slugify(form.instance.name)
+        form.instance.created_by = self.request.user
+        form.instance.last_updated_by = self.request.user
+        return super().form_valid(form)
