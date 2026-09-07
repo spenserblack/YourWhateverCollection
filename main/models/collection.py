@@ -5,6 +5,7 @@ from django.urls import reverse
 from django.utils.translation import gettext
 from django.utils.translation import gettext_lazy as _
 
+from ..utils.functional import identity
 from .shared import BaseVisibilityChoices
 from .user import User
 
@@ -72,10 +73,6 @@ class Collection(models.Model):
         ),
     )
 
-    @staticmethod
-    def _identify(value):
-        return value
-
     def _upwards_relations_iter(self, on_collection=None, on_item=None):
         """
         Returns an iterator from (and including) this collection and its parent item, up
@@ -85,9 +82,9 @@ class Collection(models.Model):
         called on an ``Item``.
         """
         if on_collection is None:
-            on_collection = self._identify
+            on_collection = identity
         if on_item is None:
-            on_item = self._identify
+            on_item = identity
         # NOTE: This will result in infinite looping if there is a circular relation.
         # TODO: Detect circular relations (maybe lazily do it by depth) and return early
         #       or raise an exception?
