@@ -6,16 +6,18 @@ This is a Django application that you can use to make one or more collections ab
 The site structure is highly customizable, with dynamically named collections and dynamically
 defined stats for collections' items.
 
-### Dynamic stats
+### Features
 
-Each stat has a label, type, optional description, and optional help text. These include:
-
-- Small text input. Single-line, never more than 255 characters.
-- Large text input. Can be multiple lines.
-- Number.
-- Star rating.
-- Date, time, and datetime input.
-- URL.
+- Dynamic stats. Each collection defines the type of stats that belong it its items.
+  - Small text input. Single-line, never more than 255 characters.
+  - Large text input. Can be multiple lines.
+  - Number.
+  - Star rating.
+  - Date, time, and datetime input.
+  - URL.
+- No client-side JavaScript required. While this project does not completely remove
+  client-side JavaScript, as a challenge to myself I want this site to be completely
+  usable even if JavaScript is disabled.
 
 ## Example structure
 
