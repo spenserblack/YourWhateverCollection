@@ -13,20 +13,18 @@
       <header>
         <nav>
           <h1><a href="{% url 'main:index' %}">YourWhateverCollection</a></h1>
-          <ul>
-            {% if request.user.is_authenticated %}
-              <li>
-                <form method="POST" action="{% url 'main:logout' %}">
-                  {% csrf_token %}
-                  <input type="hidden" value="{{ request.path }}">
-                  <button type="submit" class="secondary">Logout</button>
-                </form>
-              </li>
-            {% else %}
-              <li><a class="button attention" href="{% url 'main:login' %}">Login</a></li>
-            {% endif %}
-          </ul>
         </nav>
+        <div class="account-controls">
+          {% if request.user.is_authenticated %}
+            <form method="POST" action="{% url 'main:logout' %}">
+              {% csrf_token %}
+              <input type="hidden" value="{{ request.path }}">
+              <button type="submit" class="secondary">Logout</button>
+            </form>
+          {% else %}
+            <a class="button attention" href="{% url 'main:login' %}">Login</a>
+          {% endif %}
+        </div>
       </header>
       <main>
         {% block main %}{% endblock main %}
