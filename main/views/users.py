@@ -9,7 +9,7 @@ from django.contrib.auth import views as auth_views
 
 
 class UserLoginView(auth_views.LoginView):
-    template_name = "main/account_login.html"
+    template_name = "main/user_login.html"
 
 
 class UserLogoutView(auth_views.LogoutView):
