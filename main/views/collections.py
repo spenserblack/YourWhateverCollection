@@ -2,14 +2,19 @@
 Views related to collections.
 """
 
-__all__ = ("CollectionDetailView", "CollectionListView", "CollectionCreateView")
+__all__ = (
+    "CollectionDetailView",
+    "CollectionListView",
+    "CollectionCreateView",
+    "CollectionUpdateView",
+)
 
 from typing import override
 
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.db.models import QuerySet
 from django.utils.text import slugify
-from django.views.generic import CreateView, DetailView, ListView
+from django.views.generic import CreateView, DetailView, ListView, UpdateView
 
 from ..forms import CollectionBrowseForm, CollectionForm
 from ..models import Collection as CollectionModel
@@ -82,5 +87,33 @@ class CollectionCreateView(LoginRequiredMixin, CreateView):
     def form_valid(self, form: CollectionForm):
         form.instance.slug = slugify(form.instance.name)
         form.instance.created_by = self.request.user
+        form.instance.last_updated_by = self.request.user
+        return super().form_valid(form)
+
+
+class CollectionUpdateView(LoginRequiredMixin, UpdateView):
+    model = CollectionModel
+    form_class = CollectionForm
+    context_object_name = "collection"
+    query_pk_and_slug = True
+
+    @override
+    def get_queryset(self):
+        user = self.request.user
+        if not user.is_authenticated:
+            return self.model.objects.none()
+        base_qs: QuerySet[CollectionModel] = (
+            super()
+            .get_queryset()
+            .select_related("parent_item", "parent_item__collection")
+        )
+        if user.has_perm("main.change_collection"):
+            return base_qs
+        # NOTE: Authenticated users can edit their own collections.
+        # TODO: Support multiple owners?
+        return base_qs.filter(created_by=user)
+
+    @override
+    def form_valid(self, form: CollectionForm):
         form.instance.last_updated_by = self.request.user
         return super().form_valid(form)

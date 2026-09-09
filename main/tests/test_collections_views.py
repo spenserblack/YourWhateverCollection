@@ -2,7 +2,7 @@ from django.conf import settings
 from django.contrib.auth.models import Permission
 from django.contrib.contenttypes.models import ContentType
 from django.test import TestCase
-from django.urls import reverse_lazy
+from django.urls import reverse, reverse_lazy
 from django.utils.html import format_html_join
 from model_bakery import baker
 
@@ -216,3 +216,77 @@ class TestCollectionCreateView(TestCase):
         for field, value in data.items():
             with self.subTest("It saves the field's value", field=field):
                 self.assertEqual(getattr(collection, field), value)
+
+        with self.subTest("It sets the created_by field"):
+            self.assertEqual(collection.created_by, user)
+
+        with self.subTest("It sets the last_updated_by field"):
+            self.assertEqual(collection.last_updated_by, user)
+
+
+class TestCollectionUpdateView(TestCase):
+    def setUp(self):
+        self.collection = baker.make(
+            Collection,
+            created_by__username="creator",
+            last_updated_by__username="previous-editor",
+        )
+        self.url = reverse(
+            "main:collection-update", kwargs=self.collection.get_absolute_url_kwargs()
+        )
+
+    def test_unauthenticated(self):
+        """
+        It redirects to the login page.
+        """
+        response = self.client.get(self.url)
+        self.assertRedirects(response, f"{settings.LOGIN_URL}?next={self.url}")
+
+    def test_creator_permissions(self):
+        self.client.force_login(self.collection.created_by)
+        response = self.client.get(self.url)
+        self.assertEqual(response.status_code, 200)
+
+    def test_editor(self):
+        editor = baker.make(User)
+        content_type = ContentType.objects.get_for_model(Collection)
+        view_permission = Permission.objects.get(
+            codename="change_collection", content_type=content_type
+        )
+        editor.user_permissions.add(view_permission)
+        self.client.force_login(editor)
+        response = self.client.get(self.url)
+        self.assertEqual(response.status_code, 200)
+
+    def test_post(self):
+        editor = baker.make(User, username="staff")
+        content_type = ContentType.objects.get_for_model(Collection)
+        view_permission = Permission.objects.get(
+            codename="view_collection", content_type=content_type
+        )
+        change_permission = Permission.objects.get(
+            codename="change_collection", content_type=content_type
+        )
+        editor.user_permissions.add(view_permission, change_permission)
+        self.client.force_login(editor)
+        data = {
+            "name": "My Favorite Movies",
+            "item_name": "movie",
+            "item_name_plural": "movies",
+            "visibility": Collection.VisibilityChoices.PRIVATE,
+        }
+        response = self.client.post(self.url, data)
+        self.collection.refresh_from_db()
+
+        with self.subTest("It redirects to the collection's page"):
+            self.assertRedirects(response, self.collection.get_absolute_url())
+
+        for field, value in data.items():
+            with self.subTest("It saves the field's value", field=field):
+                self.assertEqual(getattr(self.collection, field), value)
+
+        with self.subTest("It does not set the created_by field"):
+            self.assertNotEqual(self.collection.created_by, editor)
+
+        with self.subTest("It sets the last_updated_by field"):
+            self.assertEqual(self.collection.last_updated_by, editor)
