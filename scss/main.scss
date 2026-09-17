@@ -85,9 +85,15 @@ a {
 
 button,
 .button {
+  display: inline-block;
+  font-family: inherit;
   cursor: pointer;
   padding: 0.5rem 0.75rem;
   border: none;
+  font-size: 1rem;
+  min-height: 2.5rem;
+  text-decoration: none;
+  vertical-align: middle;
 
   &.primary {
     background-color: var(--primary);
