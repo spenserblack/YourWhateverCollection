@@ -26,6 +26,10 @@ indent_size = 2
 indent_style = space
 indent_size = 2
 
+# Markdown
+[*.md]
+max_line_length = 80
+
 # Mermaid
 [*.mmd]
 indent_style = space
