@@ -1,0 +1,5 @@
+# Built artifacts
+/static/css/
+
+# HTML formatting is not enough for Django templates
+templates/

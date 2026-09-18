@@ -5,7 +5,9 @@
   "description": "Private Node.js package environment for YourWhateverCollection.",
   "scripts": {
     "test": "echo \"Error: no test specified\" && exit 1",
-    "build-css": "sass --source-map --embed-sources --style=compressed scss/:static/css"
+    "build-css": "sass --source-map --embed-sources --style=compressed scss/:static/css",
+    "format": "prettier --write .",
+    "format-check": "prettier --check ."
   },
   "keywords": [],
   "author": "",
@@ -24,6 +26,7 @@
     }
   },
   "devDependencies": {
+    "prettier": "^3.9.7",
     "sass": "^1.103.1"
   }
 }
