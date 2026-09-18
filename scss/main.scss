@@ -1,4 +1,4 @@
-$font-family: Georgia, 'Times New Roman', Times, serif;
+$font-family: Georgia, "Times New Roman", Times, serif;
 
 // Theme keys:
 // - bg: the background
@@ -10,23 +10,23 @@ $font-family: Georgia, 'Times New Roman', Times, serif;
 
 $dark-theme: (
   "bg": #333,
-  "fg": #EEE,
-  "primary": #DCF,
+  "fg": #eee,
+  "primary": #dcf,
   "primary-contrast": #000,
-  "attention": #A5F,
-  "attention-contrast": #FFF,
-  "secondary": #CCC,
+  "attention": #a5f,
+  "attention-contrast": #fff,
+  "secondary": #ccc,
   "secondary-contrast": #000,
 );
 $light-theme: (
-  "bg": #FFF,
+  "bg": #fff,
   "fg": #333,
-  "primary": #86F,
-  "primary-contrast": #FFF,
-  "attention": #A9F,
+  "primary": #86f,
+  "primary-contrast": #fff,
+  "attention": #a9f,
   "attention-contrast": #000,
   "secondary": #666,
-  "secondary-contrast": #FFF,
+  "secondary-contrast": #fff,
 );
 
 @mixin theme-vars($theme) {
