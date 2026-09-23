@@ -18,14 +18,12 @@ class CollectionRelation(models.Model):
         on_delete=models.CASCADE,
         verbose_name=_("left"),
         related_name="+",
-        editable=False,
     )
     right = models.ForeignKey(
         Collection,
         on_delete=models.CASCADE,
         verbose_name=_("right"),
         related_name="+",
-        editable=False,
     )
 
     left_name = models.CharField(

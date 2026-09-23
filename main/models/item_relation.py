@@ -18,14 +18,12 @@ class ItemRelation(models.Model):
         on_delete=models.CASCADE,
         verbose_name=_("left"),
         related_name="+",
-        editable=False,
     )
     right = models.ForeignKey(
         Item,
         on_delete=models.CASCADE,
         verbose_name=_("right"),
         related_name="+",
-        editable=False,
     )
 
     # NOTE: For example, the relation between an actor and a movie might be "supporting actor".
