@@ -18,6 +18,7 @@ class Item(models.Model):
     )
     related = models.ManyToManyField(
         "self",
+        through="ItemRelation",
         verbose_name=_("related items"),
         blank=True,
         help_text=_(

@@ -2,6 +2,7 @@ __all__ = (
     "Collection",
     "CollectionRelation",
     "Item",
+    "ItemRelation",
     "Stat",
     "StatDate",
     "StatDateTime",
@@ -18,6 +19,7 @@ __all__ = (
 from .collection import Collection
 from .collection_relation import CollectionRelation
 from .item import Item
+from .item_relation import ItemRelation
 from .stat import Stat
 from .stat_date import StatDate
 from .stat_datetime import StatDateTime
