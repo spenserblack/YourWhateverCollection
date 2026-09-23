@@ -53,3 +53,8 @@ class CollectionRelation(models.Model):
 
     def __str__(self):
         return f"{self.left.name} to {self.right.name}"
+
+    class Meta:
+        constraints = (
+            models.UniqueConstraint(fields=("left", "right"), name="%(class)s_unique"),
+        )
