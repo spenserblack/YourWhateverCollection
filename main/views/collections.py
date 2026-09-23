@@ -25,11 +25,7 @@ class _ViewCollectionMixin:
 
     def get_queryset(self):
         user = self.request.user
-        base_qs: QuerySet[CollectionModel] = (
-            super()
-            .get_queryset()
-            .select_related("parent_item", "parent_item__collection")
-        )
+        base_qs: QuerySet[CollectionModel] = super().get_queryset()
         if user.has_perm("main.view_collection"):
             return base_qs
         # NOTE: All users should be able to view all public collections
@@ -60,9 +56,7 @@ class CollectionListView(_ViewCollectionMixin, ListView):
             self.use_browse_form = False
 
     def get_queryset(self):
-        # NOTE: We only want to show top-level collections. Subcollections can be shown
-        #       in the details page.
-        qs = super().get_queryset().filter(parent_item__isnull=True)
+        qs = super().get_queryset()
         if self.use_browse_form:
             return self.browse_form.get_queryset(qs)
         return qs
@@ -102,11 +96,7 @@ class CollectionUpdateView(LoginRequiredMixin, UpdateView):
         user = self.request.user
         if not user.is_authenticated:
             return self.model.objects.none()
-        base_qs: QuerySet[CollectionModel] = (
-            super()
-            .get_queryset()
-            .select_related("parent_item", "parent_item__collection")
-        )
+        base_qs: QuerySet[CollectionModel] = super().get_queryset()
         if user.has_perm("main.change_collection"):
             return base_qs
         # NOTE: Authenticated users can edit their own collections.

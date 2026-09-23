@@ -119,38 +119,6 @@ class TestCollectionListView(TestCase):
 
 
 class TestCollectionDetailView(TestCase):
-    def test_heading(self):
-        # NOTE: While this test is for headings, it also implicitly tests that URLs are
-        #       working properly.
-        top_level = baker.make(
-            Collection,
-            visibility=Collection.VisibilityChoices.PUBLIC,
-            name="Top Level",
-            slug="top-level",
-        )
-        nested = baker.make(
-            Collection,
-            parent_item__name="My Item",
-            parent_item__slug="my-item",
-            parent_item__collection=top_level,
-            visibility=Collection.VisibilityChoices.PUBLIC,
-            name="Nested",
-            slug="nested",
-        )
-
-        tests = [
-            (top_level, "<h2>Top Level</h2>"),
-            (nested, "<h2>Top Level / My Item / Nested</h2>"),
-        ]
-
-        for collection, expected in tests:
-            with self.subTest("Absolute URL", collection=collection):
-                response = self.client.get(collection.get_absolute_url())
-                self.assertContains(response, expected, 1)
-            with self.subTest("Relative URL", collection=collection):
-                response = self.client.get(collection.get_relative_url())
-                self.assertContains(response, expected, 1)
-
     def test_private_collections(self):
         collection = baker.make(
             Collection, visibility=Collection.VisibilityChoices.PRIVATE

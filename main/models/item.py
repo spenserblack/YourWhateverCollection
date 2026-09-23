@@ -16,6 +16,14 @@ class Item(models.Model):
         related_name="items",
         related_query_name="item",
     )
+    related = models.ManyToManyField(
+        "self",
+        verbose_name=_("related items"),
+        blank=True,
+        help_text=_(
+            "Items belonging to other collections that are related to this item. For example, a collection of actors is relevant to movie item."
+        ),
+    )
 
     NAME_LENGTH = 100
     name = models.CharField(_("name"), max_length=NAME_LENGTH, unique=True)
