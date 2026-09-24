@@ -224,10 +224,10 @@ class TestCollectionUpdateView(TestCase):
     def test_editor(self):
         editor = baker.make(User)
         content_type = ContentType.objects.get_for_model(Collection)
-        view_permission = Permission.objects.get(
+        change_permission = Permission.objects.get(
             codename="change_collection", content_type=content_type
         )
-        editor.user_permissions.add(view_permission)
+        editor.user_permissions.add(change_permission)
         self.client.force_login(editor)
         response = self.client.get(self.url)
         self.assertEqual(response.status_code, 200)
