@@ -32,11 +32,6 @@ urlpatterns = (
         name="collection-update",
     ),
     path(
-        "collections/<int:parent_item__collection__pk>-<slug:parent_item__collection__slug>/<int:parent_item__pk>-<slug:parent_item__slug>/<int:pk>-<slug:slug>/edit/",
-        views.CollectionUpdateView.as_view(),
-        name="collection-update",
-    ),
-    path(
         "collections/new-relation/",
         views.CollectionRelationCreateView.as_view(),
         name="collectionrelation-create",
