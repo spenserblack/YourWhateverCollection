@@ -1,5 +1,6 @@
 __all__ = ("Collection",)
 
+from django.contrib.auth.models import AbstractUser
 from django.db import models
 from django.urls import reverse
 from django.utils.translation import gettext
@@ -51,6 +52,13 @@ class Collection(models.Model):
         default=default_item_name_plural,
         help_text=_("What is a group of items in this collection called?"),
     )
+
+    owners = models.ManyToManyField(
+        User, verbose_name=_("owners"), related_name="collections"
+    )
+
+    def is_owned_by(self, user: AbstractUser):
+        return isinstance(user, User) and user in self.owners.all()
 
     created_at = models.DateTimeField(_("created at"), auto_now_add=True)
     created_by = models.ForeignKey(

@@ -32,9 +32,8 @@ class _ViewCollectionMixin:
         qs = base_qs.filter(visibility=self.model.VisibilityChoices.PUBLIC)
         # NOTE: Authenticated users can view their own collections, even if they're
         #       private.
-        # TODO: Support multiple owners?
         if user.is_authenticated:
-            qs |= base_qs.filter(created_by=user)
+            qs |= base_qs.filter(owners__pk=user.pk)
         return qs
 
 
@@ -82,7 +81,10 @@ class CollectionCreateView(LoginRequiredMixin, CreateView):
         form.instance.slug = slugify(form.instance.name)
         form.instance.created_by = self.request.user
         form.instance.last_updated_by = self.request.user
-        return super().form_valid(form)
+        response = super().form_valid(form)
+        # NOTE: Model should exist before m2m relation is added.
+        form.instance.owners.add(self.request.user)
+        return response
 
 
 class CollectionUpdateView(LoginRequiredMixin, UpdateView):
@@ -100,8 +102,7 @@ class CollectionUpdateView(LoginRequiredMixin, UpdateView):
         if user.has_perm("main.change_collection"):
             return base_qs
         # NOTE: Authenticated users can edit their own collections.
-        # TODO: Support multiple owners?
-        return base_qs.filter(created_by=user)
+        return base_qs.filter(owners__pk=user.pk)
 
     @override
     def form_valid(self, form: CollectionForm):

@@ -50,7 +50,7 @@ class TestCollectionListView(TestCase):
             Collection,
             name="My Private Collection",
             visibility=Collection.VisibilityChoices.PRIVATE,
-            created_by=user,
+            owners=[user],
         )
         other_private_collection = baker.make(
             Collection,
@@ -63,7 +63,7 @@ class TestCollectionListView(TestCase):
         with self.subTest("Public collections are always visible"):
             self.assertContains(response, public_collection.name)
 
-        with self.subTest("Private collections are visible to the owner"):
+        with self.subTest("Private collections are visible to their owners"):
             self.assertContains(response, owned_private_collection.name)
 
         with self.subTest(
@@ -131,8 +131,9 @@ class TestCollectionDetailView(TestCase):
             self.assertEqual(response.status_code, 404)
 
         random_user = baker.make(User)
-        creator = collection.created_by
+        owner = baker.make(User)
         viewer = baker.make(User)
+        collection.owners.add(owner)
         content_type = ContentType.objects.get_for_model(Collection)
         view_permission = Permission.objects.get(
             codename="view_collection", content_type=content_type
@@ -141,7 +142,7 @@ class TestCollectionDetailView(TestCase):
 
         tests = [
             ("Unrelated users cannot see private collections", random_user, 404),
-            ("Creators can see private collections", creator, 200),
+            ("Owners can see private collections", owner, 200),
             (
                 "Users with the main.view_collection permission can view collections",
                 viewer,
@@ -191,6 +192,9 @@ class TestCollectionCreateView(TestCase):
         with self.subTest("It sets the last_updated_by field"):
             self.assertEqual(collection.last_updated_by, user)
 
+        with self.subTest("It makes the user an owner"):
+            self.assertIn(user, collection.owners.all())
+
 
 class TestCollectionUpdateView(TestCase):
     def setUp(self):
@@ -210,8 +214,10 @@ class TestCollectionUpdateView(TestCase):
         response = self.client.get(self.url)
         self.assertRedirects(response, f"{settings.LOGIN_URL}?next={self.url}")
 
-    def test_creator_permissions(self):
-        self.client.force_login(self.collection.created_by)
+    def test_owner_permissions(self):
+        owner = baker.make(User)
+        self.collection.owners.add(owner)
+        self.client.force_login(owner)
         response = self.client.get(self.url)
         self.assertEqual(response.status_code, 200)
 
