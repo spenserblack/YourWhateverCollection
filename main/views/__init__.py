@@ -4,12 +4,14 @@ __all__ = (
     "CollectionListView",
     "CollectionCreateView",
     "CollectionUpdateView",
+    "CollectionRelationCreateView",
     "UserLoginView",
     "UserLogoutView",
 )
 
 from django.shortcuts import render
 
+from .collection_relations import CollectionRelationCreateView
 from .collections import (
     CollectionCreateView,
     CollectionDetailView,

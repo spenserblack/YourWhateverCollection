@@ -36,6 +36,16 @@ urlpatterns = (
         views.CollectionUpdateView.as_view(),
         name="collection-update",
     ),
+    path(
+        "collections/new-relation/",
+        views.CollectionRelationCreateView.as_view(),
+        name="collectionrelation-create",
+    ),
+    path(
+        "collections/<int:collection__pk>-<slug:collection__slug>/new-relation/",
+        views.CollectionRelationCreateView.as_view(),
+        name="collectionrelation-create",
+    ),
     path("users/login/", views.UserLoginView.as_view(), name="login"),
     path("users/logout/", views.UserLogoutView.as_view(), name="logout"),
 )

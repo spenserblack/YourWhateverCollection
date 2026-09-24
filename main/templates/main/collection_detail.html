@@ -10,4 +10,10 @@
       <a class="button primary" href="{% url 'main:collection-update' collection.pk collection.slug %}">Edit</a>
     </div>
   </div>
+  <div class="row">
+    <div class="col-12">
+      {# TODO Only show the button to users who can add related collections #}
+      <a class="button primary" href="{% url 'main:collectionrelation-create' collection.pk collection.slug %}">Add related collection</a>
+    </div>
+  </div>
 {% endblock main %}
