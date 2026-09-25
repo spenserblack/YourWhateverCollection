@@ -8,41 +8,9 @@ named collections and dynamically defined stats for collections' items.
 
 ### Features
 
-- Dynamic stats. Each collection defines the type of stats that belong it its
-  items.
-  - Small text input. Single-line, never more than 255 characters.
-  - Large text input. Can be multiple lines.
-  - Number.
-  - Star rating.
-  - Date, time, and datetime input.
-  - URL.
-- No client-side JavaScript required. While this project does not completely
-  remove client-side JavaScript, as a challenge to myself I want this site to be
-  completely usable even if JavaScript is disabled.
-
-## Example structure
-
-For example, your collection structure can look like this:
-
-- **Movies:**
-  - _Item:_
-    - Stats:
-      - Name (small text input)
-      - Description (large text input)
-      - Release date (date input)
-      - Rating (star rating)
-    - Subcollections:
-      - Actors:
-      - ...
-      - Sequels:
-        - ...
-- **Video games:**
-  - _Item:_
-    - Stats:
-      - Name (small text input)
-      - Description (large text input)
-      - Difficulty (star rating)
-      - Hours to beat (number)
+- Dynamic stats. An item's details and form are defined by its collection.
+- No client-side JavaScript _required._ While this project may include
+  client-side JavaScript, the site should be fully usable even if its disabled.
 
 ## Development
 
