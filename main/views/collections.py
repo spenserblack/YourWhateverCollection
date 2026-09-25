@@ -71,6 +71,14 @@ class CollectionDetailView(_ViewCollectionMixin, DetailView):
     context_object_name = "collection"
     query_pk_and_slug = True
 
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        user = self.request.user
+        context["owns_collection"] = (
+            user.is_authenticated and self.object in user.collections.all()
+        )
+        return context
+
 
 class CollectionCreateView(LoginRequiredMixin, CreateView):
     model = CollectionModel

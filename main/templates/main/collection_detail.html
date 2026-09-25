@@ -2,15 +2,16 @@
 {% block main %}
   <div class="row">
     <div class="col-lg-8">
-      <h2>{{ collection.as_path }}</h2>
+      <h2>{{ collection }}</h2>
     </div>
     <div class="col-lg-4">
       {# TODO Use the relative URL when viewing from a relative URL #}
-      {# TODO Only show the button to valid editors #}
-      <a class="button primary" href="{% url 'main:collection-update' collection.pk collection.slug %}">Edit</a>
+      {% if perms.main.change_collection or owns_collection %}
+        <a class="button primary" href="{% url 'main:collection-update' collection.pk collection.slug %}">Edit</a>
+      {% endif %}
     </div>
   </div>
-  {% if perms.main.add_collectionrelation or collection in user.collections.all %}
+  {% if perms.main.add_collectionrelation or owns_collection %}
     <div class="row">
       <div class="col-12">
         <a class="button primary" href="{% url 'main:collectionrelation-create' collection.pk collection.slug %}">Add related collection</a>
