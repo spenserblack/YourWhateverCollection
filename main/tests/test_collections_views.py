@@ -3,10 +3,10 @@ from django.contrib.auth.models import Permission
 from django.contrib.contenttypes.models import ContentType
 from django.test import TestCase
 from django.urls import reverse, reverse_lazy
-from django.utils.html import format_html_join
+from django.utils.html import format_html, format_html_join
 from model_bakery import baker
 
-from ..models import Collection, User
+from ..models import Collection, CollectionRelation, User
 
 
 class TestCollectionListView(TestCase):
@@ -155,6 +155,60 @@ class TestCollectionDetailView(TestCase):
                 self.client.force_login(user)
                 response = self.client.get(url)
                 self.assertEqual(response.status_code, status_code)
+
+    def test_add_related_collection_visibility(self):
+        collection = baker.make(
+            Collection, visibility=Collection.VisibilityChoices.PUBLIC
+        )
+        url = collection.get_absolute_url()
+        needle = format_html(
+            '<a class="button primary" href="{url}">Add related collection</a>',
+            url=reverse(
+                "main:collectionrelation-create",
+                kwargs={
+                    "collection__pk": collection.pk,
+                    "collection__slug": collection.slug,
+                },
+            ),
+        )
+
+        with self.subTest("Hidden from unauthenticated users"):
+            response = self.client.get(url)
+            self.assertNotContains(response, needle, html=True)
+
+        random_user = baker.make(User)
+        owner = baker.make(User)
+        creator = baker.make(User)
+        collection.owners.add(owner)
+        content_type = ContentType.objects.get_for_model(CollectionRelation)
+        create_permission = Permission.objects.get(
+            codename="add_collectionrelation", content_type=content_type
+        )
+        creator.user_permissions.add(create_permission)
+
+        negative_tests = [
+            ("Unrelated users cannot add relations", random_user),
+        ]
+
+        positive_tests = [
+            ("Owners can add relations", owner),
+            (
+                "Users with the main.add_collectionrelation permission can add relations",
+                creator,
+            ),
+        ]
+
+        for message, user in negative_tests:
+            with self.subTest(message):
+                self.client.force_login(user)
+                response = self.client.get(url)
+                self.assertNotContains(response, needle, html=True)
+
+        for message, user in positive_tests:
+            with self.subTest(message):
+                self.client.force_login(user)
+                response = self.client.get(url)
+                self.assertContains(response, needle, html=True, count=1)
 
 
 class TestCollectionCreateView(TestCase):
