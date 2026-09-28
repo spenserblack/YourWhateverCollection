@@ -5,6 +5,7 @@ __all__ = (
     "CollectionCreateView",
     "CollectionUpdateView",
     "CollectionRelationCreateView",
+    "StatDefinitionCreateView",
     "UserLoginView",
     "UserLogoutView",
 )
@@ -18,6 +19,7 @@ from .collections import (
     CollectionListView,
     CollectionUpdateView,
 )
+from .stat_definitions import StatDefinitionCreateView
 from .users import UserLoginView, UserLogoutView
 
 

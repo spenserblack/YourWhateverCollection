@@ -41,6 +41,11 @@ urlpatterns = (
         views.CollectionRelationCreateView.as_view(),
         name="collectionrelation-create",
     ),
+    path(
+        "collections/<int:collection__pk>-<slug:collection__slug>/stat-definitions/new/",
+        views.StatDefinitionCreateView.as_view(),
+        name="statdefinition-create",
+    ),
     path("users/login/", views.UserLoginView.as_view(), name="login"),
     path("users/logout/", views.UserLogoutView.as_view(), name="logout"),
 )

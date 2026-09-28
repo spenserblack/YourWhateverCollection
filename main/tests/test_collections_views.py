@@ -6,7 +6,7 @@ from django.urls import reverse, reverse_lazy
 from django.utils.html import format_html, format_html_join
 from model_bakery import baker
 
-from ..models import Collection, CollectionRelation, User
+from ..models import Collection, CollectionRelation, StatDefinition, User
 
 
 class TestCollectionListView(TestCase):
@@ -119,6 +119,13 @@ class TestCollectionListView(TestCase):
 
 
 class TestCollectionDetailView(TestCase):
+    def setUp(self):
+        super().setUp()
+        self.collection = baker.make(
+            Collection, visibility=Collection.VisibilityChoices.PUBLIC
+        )
+        self.url = self.collection.get_absolute_url()
+
     def test_private_collections(self):
         collection = baker.make(
             Collection, visibility=Collection.VisibilityChoices.PRIVATE
@@ -157,26 +164,22 @@ class TestCollectionDetailView(TestCase):
                 self.assertEqual(response.status_code, status_code)
 
     def test_edit_collection_visibility(self):
-        collection = baker.make(
-            Collection, visibility=Collection.VisibilityChoices.PUBLIC
-        )
-        url = collection.get_absolute_url()
         needle = format_html(
             '<a class="button primary" href="{url}">Edit</a>',
             url=reverse(
                 "main:collection-update",
-                kwargs={"pk": collection.pk, "slug": collection.slug},
+                kwargs={"pk": self.collection.pk, "slug": self.collection.slug},
             ),
         )
 
         with self.subTest("Hidden from unauthenticated users"):
-            response = self.client.get(url)
+            response = self.client.get(self.url)
             self.assertNotContains(response, needle, html=True)
 
         random_user = baker.make(User)
         owner = baker.make(User)
         editor = baker.make(User)
-        collection.owners.add(owner)
+        self.collection.owners.add(owner)
         content_type = ContentType.objects.get_for_model(Collection)
         edit_permission = Permission.objects.get(
             codename="change_collection", content_type=content_type
@@ -198,13 +201,13 @@ class TestCollectionDetailView(TestCase):
         for message, user in negative_tests:
             with self.subTest(message):
                 self.client.force_login(user)
-                response = self.client.get(url)
+                response = self.client.get(self.url)
                 self.assertNotContains(response, needle, html=True)
 
         for message, user in positive_tests:
             with self.subTest(message):
                 self.client.force_login(user)
-                response = self.client.get(url)
+                response = self.client.get(self.url)
                 self.assertContains(response, needle, html=True, count=1)
 
     def test_add_related_collection_visibility(self):
@@ -245,6 +248,131 @@ class TestCollectionDetailView(TestCase):
             ("Owners can add relations", owner),
             (
                 "Users with the main.add_collectionrelation permission can add relations",
+                creator,
+            ),
+        ]
+
+        for message, user in negative_tests:
+            with self.subTest(message):
+                self.client.force_login(user)
+                response = self.client.get(url)
+                self.assertNotContains(response, needle, html=True)
+
+        for message, user in positive_tests:
+            with self.subTest(message):
+                self.client.force_login(user)
+                response = self.client.get(url)
+                self.assertContains(response, needle, html=True, count=1)
+
+    def test_no_stat_definitions(self):
+        """
+        A warning is shown.
+        """
+        response = self.client.get(self.url)
+        self.assertContains(
+            response,
+            "<p>There are currently no stat definitions for this collection.</p>",
+            html=True,
+        )
+
+    def test_stat_definition_table(self):
+        """
+        It lists stat definitions in the correct order.
+        """
+        definition_1 = baker.make(
+            StatDefinition,
+            collection=self.collection,
+            label="Synopsis",
+            description="A brief summary.",
+            help_text="Write a small be clear summary.",
+            kind=StatDefinition.KindChoices.LARGE_TEXT,
+            order=1,
+        )
+        definition_3 = baker.make(
+            StatDefinition,
+            collection=self.collection,
+            label="Rating",
+            description="Your overall feeling.",
+            help_text="Don't just choose 1 or 5 unless it's really the worst or the best.",
+            kind=StatDefinition.KindChoices.FIVE_STAR_RATING,
+            order=3,
+        )
+        definition_2 = baker.make(
+            StatDefinition,
+            collection=self.collection,
+            label="Rating date",
+            description="When the movie was released.",
+            help_text="",
+            kind=StatDefinition.KindChoices.DATE,
+            order=2,
+        )
+
+        needle = format_html_join(
+            "",
+            '<tr><th scope="row">{}</th><td>{}</td><td>{}</td><td>{}</td></tr>',
+            [
+                (
+                    definition_1.label,
+                    definition_1.description,
+                    definition_1.help_text,
+                    definition_1.get_kind_display(),
+                ),
+                (
+                    definition_2.label,
+                    definition_2.description,
+                    definition_2.help_text,
+                    definition_2.get_kind_display(),
+                ),
+                (
+                    definition_3.label,
+                    definition_3.description,
+                    definition_3.help_text,
+                    definition_3.get_kind_display(),
+                ),
+            ],
+        )
+
+        response = self.client.get(self.url)
+        self.assertContains(response, needle, count=1, html=True)
+
+    def test_add_stat_definition_visibility(self):
+        collection = baker.make(
+            Collection, visibility=Collection.VisibilityChoices.PUBLIC
+        )
+        url = collection.get_absolute_url()
+        needle = format_html(
+            '<a class="button primary" href="{url}">Add a new stat definition</a>',
+            url=reverse(
+                "main:statdefinition-create",
+                kwargs={
+                    "collection__pk": collection.pk,
+                    "collection__slug": collection.slug,
+                },
+            ),
+        )
+
+        with self.subTest("Hidden from unauthenticated users"):
+            response = self.client.get(url)
+            self.assertNotContains(response, needle, html=True)
+
+        random_user = baker.make(User)
+        owner = baker.make(User)
+        creator = baker.make(User)
+        collection.owners.add(owner)
+        content_type = ContentType.objects.get_for_model(StatDefinition)
+        create_permission = Permission.objects.get(
+            codename="add_statdefinition", content_type=content_type
+        )
+        creator.user_permissions.add(create_permission)
+
+        negative_tests = [
+            ("Unrelated users cannot add stat definitions", random_user),
+        ]
+
+        positive_tests = [
+            ("Owners can add definitions", owner),
+            (
+                "Users with the main.add_statdefinition permission can add definitions",
                 creator,
             ),
         ]

@@ -18,4 +18,35 @@
       </div>
     </div>
   {% endif %}
+  <h3>Item metadata</h3>
+  <p>This describes the fields that each item in this collection has.</p>
+  {% with stat_definitions=collection.stat_definitions.all %}
+    {% if not stat_definitions %}
+      <p>There are currently no stat definitions for this collection.</p>
+    {% else %}
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">Label</th>
+            <th scope="col">Description</th>
+            <th scope="col">Help text</th>
+            <th scope="col">Type</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for stat_definition in stat_definitions %}
+            <tr>
+              <th scope="row">{{ stat_definition.label }}</th>
+              <td>{{ stat_definition.description }}</td>
+              <td>{{ stat_definition.help_text }}</td>
+              <td>{{ stat_definition.get_kind_display }}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    {% endif %}
+  {% endwith %}
+  {% if perms.main.add_statdefinition or owns_collection %}
+    <a class="button primary" href="{% url 'main:statdefinition-create' collection.pk collection.slug %}">Add a new stat definition</a>
+  {% endif %}
 {% endblock main %}
