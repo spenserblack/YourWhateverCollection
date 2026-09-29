@@ -225,29 +225,25 @@ class TestCollectionDetailView(TestCase):
         self.assertContains(response, needle, count=1, html=True)
 
     def test_add_related_collection_visibility(self):
-        collection = baker.make(
-            Collection, visibility=Collection.VisibilityChoices.PUBLIC
-        )
-        url = collection.get_absolute_url()
         needle = format_html(
             '<a class="button primary" href="{url}">Add related collection</a>',
             url=reverse(
                 "main:collectionrelation-create",
                 kwargs={
-                    "collection__pk": collection.pk,
-                    "collection__slug": collection.slug,
+                    "collection__pk": self.collection.pk,
+                    "collection__slug": self.collection.slug,
                 },
             ),
         )
 
         with self.subTest("Hidden from unauthenticated users"):
-            response = self.client.get(url)
+            response = self.client.get(self.url)
             self.assertNotContains(response, needle, html=True)
 
         random_user = baker.make(User)
         owner = baker.make(User)
         creator = baker.make(User)
-        collection.owners.add(owner)
+        self.collection.owners.add(owner)
         content_type = ContentType.objects.get_for_model(CollectionRelation)
         create_permission = Permission.objects.get(
             codename="add_collectionrelation", content_type=content_type
@@ -269,13 +265,13 @@ class TestCollectionDetailView(TestCase):
         for message, user in negative_tests:
             with self.subTest(message):
                 self.client.force_login(user)
-                response = self.client.get(url)
+                response = self.client.get(self.url)
                 self.assertNotContains(response, needle, html=True)
 
         for message, user in positive_tests:
             with self.subTest(message):
                 self.client.force_login(user)
-                response = self.client.get(url)
+                response = self.client.get(self.url)
                 self.assertContains(response, needle, html=True, count=1)
 
     def test_no_stat_definitions(self):
