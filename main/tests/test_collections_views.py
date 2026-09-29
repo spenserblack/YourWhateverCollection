@@ -210,6 +210,20 @@ class TestCollectionDetailView(TestCase):
                 response = self.client.get(self.url)
                 self.assertContains(response, needle, html=True, count=1)
 
+    def test_related_collections(self):
+        """
+        It lists related collections.
+        """
+        actors = baker.make(Collection, name="Actors", slug="actors")
+        baker.make(CollectionRelation, left=self.collection, right=actors)
+        needle = format_html(
+            '<li><a href="{url}">{label}</a></li>',
+            url=actors.get_absolute_url(),
+            label=str(actors),
+        )
+        response = self.client.get(self.url)
+        self.assertContains(response, needle, count=1, html=True)
+
     def test_add_related_collection_visibility(self):
         collection = baker.make(
             Collection, visibility=Collection.VisibilityChoices.PUBLIC

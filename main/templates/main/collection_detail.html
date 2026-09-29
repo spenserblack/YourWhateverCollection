@@ -11,6 +11,26 @@
       {% endif %}
     </div>
   </div>
+  <h3>Related collections</h3>
+  <p>
+    Related collections are collections where items maybe be related. For example, a collection
+    of movies and a collection of actors could be related.
+  </p>
+  {% with related_collections=collection.related.all %}
+    {% if not related_collections %}
+      <p>There are curently no related collections for this collection.</p>
+    {% else %}
+      <ul>
+        {% for related_collection in related_collections %}
+          <li>
+            <a href="{{ related_collection.get_absolute_url }}">
+              {{ related_collection }}
+            </a>
+          </li>
+        {% endfor %}
+      </ul>
+    {% endif %}
+  {% endwith %}
   {% if perms.main.add_collectionrelation or owns_collection %}
     <div class="row">
       <div class="col-12">
