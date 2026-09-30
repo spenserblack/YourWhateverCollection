@@ -42,6 +42,11 @@ urlpatterns = (
         name="collectionrelation-create",
     ),
     path(
+        "collections/<int:left__pk>-<slug:left__slug>/relation-to/<int:right__pk>-<slug:right__slug>/confirm-delete/",
+        views.CollectionRelationDeleteView.as_view(),
+        name="collectionrelation-delete",
+    ),
+    path(
         "collections/<int:collection__pk>-<slug:collection__slug>/stat-definitions/new/",
         views.StatDefinitionCreateView.as_view(),
         name="statdefinition-create",

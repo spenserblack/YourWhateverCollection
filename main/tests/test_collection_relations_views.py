@@ -92,3 +92,99 @@ class TestCollectionRelationCreateView(TestCase):
 
         with self.subTest("It redirects to the left collection's homepage"):
             self.assertRedirects(response, collection_relation.left.get_absolute_url())
+
+
+class TestCollectionRelationDeleteView(TestCase):
+    viewname = "main:collectionrelation-delete"
+
+    def setUp(self):
+        super().setUp()
+        self.collection_relation = baker.make(
+            CollectionRelation,
+            left__name="Movies",
+            left__slug="movies",
+            left__visibility=Collection.VisibilityChoices.PUBLIC,
+            right__name="Actors",
+            right__slug="actors",
+            right__visibility=Collection.VisibilityChoices.PUBLIC,
+        )
+        self.url = reverse(
+            self.viewname,
+            kwargs={
+                "left__pk": self.collection_relation.left.pk,
+                "left__slug": self.collection_relation.left.slug,
+                "right__pk": self.collection_relation.right.pk,
+                "right__slug": self.collection_relation.right.slug,
+            },
+        )
+        self.deleter = baker.make(User, username="deleter")
+        content_type = ContentType.objects.get_for_model(CollectionRelation)
+        delete_permission = Permission.objects.get(
+            codename="delete_collectionrelation",
+            content_type=content_type,
+        )
+        self.deleter.user_permissions.add(delete_permission)
+
+    def test_next_url(self):
+        """
+        If set in the GET param, next is a hidden input.
+        """
+        self.client.force_login(self.deleter)
+        next_url = self.collection_relation.left.get_absolute_url()
+        needle = format_html(
+            '<input type="hidden" name="next" value="{next}" id="id_next">',
+            next=next_url,
+        )
+        response = self.client.get(self.url, {"next": next_url})
+        self.assertContains(response, needle, count=1, html=True)
+
+    def test_permissions(self):
+        with self.subTest("Unauthenticated users are sent to the login page"):
+            response = self.client.get(self.url)
+            self.assertRedirects(response, f"{settings.LOGIN_URL}?next={self.url}")
+
+        standard_user = baker.make(User)
+        left_owner = baker.make(User)
+        self.collection_relation.left.owners.add(left_owner)
+        right_owner = baker.make(User)
+        self.collection_relation.right.owners.add(right_owner)
+
+        tests = [
+            ("Users without permission cannot access", standard_user, 403),
+            ("Owners of the left relation can access", left_owner, 200),
+            ("Owners of the right relation can access", right_owner, 200),
+            (
+                "Users with the main.delete_collectionrelation permission can access",
+                self.deleter,
+                200,
+            ),
+        ]
+
+        for message, user, expected_status_code in tests:
+            with self.subTest(message):
+                self.client.force_login(user)
+                response = self.client.get(self.url)
+                self.assertEqual(response.status_code, expected_status_code)
+
+    def test_post(self):
+        """
+        It deletes the relation.
+        """
+        self.client.force_login(self.deleter)
+
+        response = self.client.post(self.url)
+        self.assertFalse(
+            CollectionRelation.objects.filter(pk=self.collection_relation.pk).exists()
+        )
+
+        with self.subTest("It redirects to the homepage"):
+            self.assertRedirects(response, reverse("main:index"))
+
+    def test_post_with_next(self):
+        """
+        It redirects to the next URL.
+        """
+        next_url = self.collection_relation.left.get_absolute_url()
+        self.client.force_login(self.deleter)
+        response = self.client.post(self.url, {"next": next_url})
+        self.assertRedirects(response, next_url)

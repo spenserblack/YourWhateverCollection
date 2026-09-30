@@ -34,3 +34,10 @@ def collection_relation_form_factory(user: User):
             fields = ("left", "right", "left_name", "right_name")
 
     return CollectionRelationForm
+
+
+class CollectionRelationConfirmDelete(forms.Form):
+    next = forms.CharField(required=False, widget=forms.HiddenInput)
+
+    def redirect_url(self) -> str | None:
+        return self.cleaned_data.get("next")

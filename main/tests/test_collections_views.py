@@ -122,7 +122,10 @@ class TestCollectionDetailView(TestCase):
     def setUp(self):
         super().setUp()
         self.collection = baker.make(
-            Collection, visibility=Collection.VisibilityChoices.PUBLIC
+            Collection,
+            visibility=Collection.VisibilityChoices.PUBLIC,
+            name="Movies",
+            slug="movies",
         )
         self.url = self.collection.get_absolute_url()
 
@@ -273,6 +276,64 @@ class TestCollectionDetailView(TestCase):
                 self.client.force_login(user)
                 response = self.client.get(self.url)
                 self.assertContains(response, needle, html=True, count=1)
+
+    def test_remove_relation_visibility(self):
+        relation = baker.make(
+            CollectionRelation,
+            left=self.collection,
+            right__name="Actors",
+            right__slug="actors",
+        )
+        no_delete_needle = format_html(
+            '<li><a href="{related_url}">{related}</a></li>',
+            related_url=relation.right.get_absolute_url(),
+            related=str(relation.right),
+        )
+        delete_needle = format_html(
+            '<a class="button danger" href="{url}?next={next_url}">Remove relation</a>',
+            url=reverse(
+                "main:collectionrelation-delete",
+                kwargs={
+                    "left__pk": self.collection.pk,
+                    "left__slug": self.collection.slug,
+                    "right__pk": relation.right.pk,
+                    "right__slug": relation.right.slug,
+                },
+            ),
+            next_url=self.collection.get_absolute_url(),
+        )
+
+        standard_user = baker.make(User)
+        deleter = baker.make(User)
+        content_type = ContentType.objects.get_for_model(CollectionRelation)
+        delete_permission = Permission.objects.get(
+            codename="delete_collectionrelation", content_type=content_type
+        )
+        deleter.user_permissions.add(delete_permission)
+
+        tests = [
+            (
+                "Standard users just see the list of relations",
+                standard_user,
+                no_delete_needle,
+                delete_needle,
+            ),
+            (
+                "Deleters see a link to the delete form",
+                deleter,
+                delete_needle,
+                no_delete_needle,
+            ),
+        ]
+
+        for message, user, expected, unexpected in tests:
+            self.client.force_login(user)
+            response = self.client.get(self.url)
+            with self.subTest(f"{message} (check expected)"):
+                self.assertContains(response, expected, count=1, html=True)
+
+            with self.subTest(f"{message} (check unexpected)"):
+                self.assertNotContains(response, unexpected, html=True)
 
     def test_no_stat_definitions(self):
         """
