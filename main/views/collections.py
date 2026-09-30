@@ -71,11 +71,41 @@ class CollectionDetailView(_ViewCollectionMixin, DetailView):
     context_object_name = "collection"
     query_pk_and_slug = True
 
+    # NOTE: If the user has been given permissions, just show all related collections.
+    #       This might result in some strange behavior if the user is given delete
+    #       permissions, but not view permissions.
+    _related_collection_perms = (
+        "main.view_collection",
+        "main.delete_collectionrelation",
+    )
+
+    def get_related_collections(self, collection: CollectionModel):
+        user = self.request.user
+
+        if any(user.has_perm(perm) for perm in self._related_collection_perms):
+            return collection.related.all()
+
+        related = collection.related.filter(
+            visibility=CollectionModel.VisibilityChoices.PUBLIC
+        )
+        if user.is_authenticated:
+            related |= (
+                collection.related.filter(
+                    visibility=CollectionModel.VisibilityChoices.PRIVATE
+                )
+                & user.collections.all()
+            )
+        return related
+
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
         user = self.request.user
-        context["owns_collection"] = (
-            user.is_authenticated and self.object in user.collections.all()
+        context.update(
+            {
+                "owns_collection": user.is_authenticated
+                and self.object in user.collections.all(),
+                "related_collections": self.get_related_collections(self.object),
+            }
         )
         return context
 

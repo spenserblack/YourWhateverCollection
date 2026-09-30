@@ -215,17 +215,60 @@ class TestCollectionDetailView(TestCase):
 
     def test_related_collections(self):
         """
-        It lists related collections.
+        It lists related collections that the user is allowed to see.
         """
-        actors = baker.make(Collection, name="Actors", slug="actors")
-        baker.make(CollectionRelation, left=self.collection, right=actors)
-        needle = format_html(
-            '<li><a href="{url}">{label}</a></li>',
-            url=actors.get_absolute_url(),
-            label=str(actors),
+        user = baker.make(User)
+        self.client.force_login(user)
+        public_related = baker.make(
+            Collection,
+            name="Actors",
+            slug="actors",
+            visibility=Collection.VisibilityChoices.PUBLIC,
+        )
+        baker.make(CollectionRelation, left=self.collection, right=public_related)
+        private_owned = baker.make(
+            Collection,
+            name="Sequels",
+            slug="sequels",
+            visibility=Collection.VisibilityChoices.PRIVATE,
+            owners=[user],
+        )
+        baker.make(CollectionRelation, left=self.collection, right=private_owned)
+        private_unowned = baker.make(
+            Collection,
+            name="Prequels",
+            slug="prequels",
+            visibility=Collection.VisibilityChoices.PRIVATE,
+        )
+        baker.make(CollectionRelation, left=self.collection, right=private_unowned)
+        needle_format_string = '<li><a href="{url}">{label}</a></li>'
+        public_needle = format_html(
+            needle_format_string,
+            url=public_related.get_absolute_url(),
+            label=str(public_related),
+        )
+        private_owned_needle = format_html(
+            needle_format_string,
+            url=private_owned.get_absolute_url(),
+            label=str(private_owned),
+        )
+        private_unowned_needle = format_html(
+            needle_format_string,
+            url=private_unowned.get_absolute_url(),
+            label=str(private_unowned),
         )
         response = self.client.get(self.url)
-        self.assertContains(response, needle, count=1, html=True)
+
+        with self.subTest("Users can see public related collections"):
+            self.assertContains(response, public_needle, count=1, html=True)
+
+        with self.subTest("Users can see private related collections that they own"):
+            self.assertContains(response, private_owned_needle, count=1, html=True)
+
+        with self.subTest(
+            "Users cannot see private related collections they do not own"
+        ):
+            self.assertNotContains(response, private_unowned_needle, html=True)
 
     def test_add_related_collection_visibility(self):
         needle = format_html(
@@ -281,6 +324,7 @@ class TestCollectionDetailView(TestCase):
         relation = baker.make(
             CollectionRelation,
             left=self.collection,
+            right__visibility=Collection.VisibilityChoices.PUBLIC,
             right__name="Actors",
             right__slug="actors",
         )
