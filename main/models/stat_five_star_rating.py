@@ -1,10 +1,15 @@
 __all__ = "StatFiveStarRating"
-from decimal import Decimal
 
 from django.core.validators import MaxValueValidator, MinValueValidator
 from django.db import models
 from django.utils.translation import gettext_lazy as _
 
+from .shared import (
+    FIVE_STAR_RATING_DECIMAL_PLACES,
+    FIVE_STAR_RATING_DIGITS,
+    FIVE_STAR_RATING_MAX_VALUE,
+    FIVE_STAR_RATING_MIN_VALUE,
+)
 from .stat import Stat
 
 
@@ -19,14 +24,14 @@ class StatFiveStarRating(Stat):
     )
 
     value_validators = [
-        MinValueValidator(Decimal("0.0")),
-        MaxValueValidator(Decimal("5.0")),
+        MinValueValidator(FIVE_STAR_RATING_MIN_VALUE),
+        MaxValueValidator(FIVE_STAR_RATING_MAX_VALUE),
     ]
 
     value = models.DecimalField(
         _("value"),
-        max_digits=2,
-        decimal_places=1,
+        max_digits=FIVE_STAR_RATING_DIGITS,
+        decimal_places=FIVE_STAR_RATING_DECIMAL_PLACES,
         validators=value_validators,
         blank=True,
         null=True,

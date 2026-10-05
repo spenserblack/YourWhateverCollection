@@ -2,6 +2,7 @@ __all__ = "StatSmallText"
 from django.db import models
 from django.utils.translation import gettext_lazy as _
 
+from .shared import SMALL_TEXT_SIZE
 from .stat import Stat
 
 
@@ -14,4 +15,4 @@ class StatSmallText(Stat):
         parent_link=True,
         related_name="small_text",
     )
-    value = models.CharField(_("value"), max_length=255, blank=True)
+    value = models.CharField(_("value"), max_length=SMALL_TEXT_SIZE, blank=True)

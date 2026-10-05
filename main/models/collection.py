@@ -95,6 +95,21 @@ class Collection(models.Model):
     def _stringify_item(item):
         return item.name
 
+    def get_stat_forms(self, *args, **kwargs):
+        """
+        Uses the stat definitions associated with this collection to generate forms for
+        an item.
+
+        All arguments are passed to the form, except a kwarg called ``prefix``, which
+        will raise an error.
+        """
+        if "prefix" in kwargs:
+            raise ValueError("`prefix` is not an allowed kwarg for this method.")
+        return [
+            stat_definition.as_form(*args, **kwargs)
+            for stat_definition in self.stat_definitions.all()
+        ]
+
     def get_absolute_url_kwargs(self):
         return {"pk": self.pk, "slug": self.slug}
 

@@ -1,6 +1,7 @@
 __all__ = ("Item",)
 
 from django.db import models
+from django.urls import reverse
 from django.utils.translation import gettext_lazy as _
 
 from .collection import Collection
@@ -56,6 +57,17 @@ class Item(models.Model):
             "Who can see the collection. Hint: it's a good idea to set a work-in-progress to private."
         ),
     )
+
+    def get_absolute_url(self):
+        return reverse(
+            "main:item-detail",
+            kwargs={
+                "collection__pk": self.collection.pk,
+                "collection__slug": self.collection.slug,
+                "pk": self.pk,
+                "slug": self.slug,
+            },
+        )
 
     def __str__(self):
         return self.name
