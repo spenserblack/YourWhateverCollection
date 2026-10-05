@@ -51,6 +51,16 @@ urlpatterns = (
         views.StatDefinitionCreateView.as_view(),
         name="statdefinition-create",
     ),
+    path(
+        "collections/<int:collection__pk>-<slug:collection__slug>/stat-definitions/<int:pk>/edit/",
+        views.StatDefinitionUpdateView.as_view(),
+        name="statdefinition-update",
+    ),
+    path(
+        "collections/<int:collection__pk>-<slug:collection__slug>/stat-definitions/<int:pk>/confirm-delete/",
+        views.StatDefinitionDeleteView.as_view(),
+        name="statdefinition-delete",
+    ),
     path("users/login/", views.UserLoginView.as_view(), name="login"),
     path("users/logout/", views.UserLogoutView.as_view(), name="logout"),
 )
