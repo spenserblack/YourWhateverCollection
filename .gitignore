@@ -149,7 +149,6 @@ activemq-data/
 
 # Environments
 .env
-.envrc
 .venv
 env/
 venv/
@@ -216,6 +215,9 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# direnv
+.direnv/
 
 # Where media and static files are stored in development
 /media/
