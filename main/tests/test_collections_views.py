@@ -543,6 +543,9 @@ class TestCollectionCreateView(TestCase):
         with self.subTest("It makes the user an owner"):
             self.assertIn(user, collection.owners.all())
 
+        with self.subTest("It gives the collection a slug"):
+            self.assertEqual(collection.slug, "my-favorite-movies")
+
 
 class TestCollectionUpdateView(TestCase):
     def setUp(self):
