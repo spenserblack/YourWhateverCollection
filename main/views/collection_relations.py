@@ -40,9 +40,7 @@ class CollectionRelationCreateView(
     def test_func(self):
         user = self.request.user
         return (
-            self.collection is not None
-            and user.is_authenticated
-            and user in self.collection.owners.all()
+            self.collection is not None and self.collection.is_owned_by(user)
         ) or user.has_perm("main.add_collectionrelation")
 
     @override
@@ -92,12 +90,10 @@ class CollectionRelationDeleteView(
     def test_func(self):
         user = self.request.user
         return (
-            user.is_authenticated
-            and (
-                user in self.left_collection.owners.all()
-                or user in self.right_collection.owners.all()
-            )
-        ) or user.has_perm("main.delete_collectionrelation")
+            self.left_collection.is_owned_by(user)
+            or self.right_collection.is_owned_by(user)
+            or user.has_perm("main.delete_collectionrelation")
+        )
 
     @override
     def get_context_data(self, **kwargs):

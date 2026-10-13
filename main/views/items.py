@@ -38,9 +38,7 @@ class ItemCreateView(UserPassesTestMixin, TemplateView):
     @override
     def test_func(self):
         user = self.request.user
-        return (
-            user.is_authenticated and user in self.collection.owners.all()
-        ) or user.has_perm("main.add_item")
+        return self.collection.is_owned_by(user) or user.has_perm("main.add_item")
 
     @override
     def get(self, request, *args, **kwargs):
