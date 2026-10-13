@@ -87,14 +87,6 @@ class Collection(models.Model):
         ),
     )
 
-    @staticmethod
-    def _stringify_collection(collection):
-        return collection.name
-
-    @staticmethod
-    def _stringify_item(item):
-        return item.name
-
     def get_stat_forms(self, *args, **kwargs):
         """
         Uses the stat definitions associated with this collection to generate forms for
