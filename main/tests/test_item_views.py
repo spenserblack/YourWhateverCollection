@@ -21,7 +21,12 @@ class TestItemCreateView(TestCase):
     @classmethod
     def setUpTestData(cls):
         super().setUpTestData()
-        cls.collection = baker.make(Collection, name="Movies", slug="movies")
+        cls.collection = baker.make(
+            Collection,
+            name="Movies",
+            slug="movies",
+            visibility=Collection.VisibilityChoices.PUBLIC,
+        )
 
     @classmethod
     def setUpClass(cls):
@@ -125,3 +130,70 @@ class TestItemCreateView(TestCase):
 
         with self.subTest("It redirects to the item's detail view"):
             self.assertRedirects(response, item.get_absolute_url())
+
+
+class TestItemDetailView(TestCase):
+    def setUp(self):
+        super().setUp()
+        self.item = baker.make(
+            Item,
+            collection__name="Movies",
+            collection__slug="movies",
+            collection__visibility=Item.VisibilityChoices.PUBLIC,
+            name="Dr. Acula",
+            slug="dr-acula",
+        )
+        self.url = self.item.get_absolute_url()
+
+    def test_permissions(self):
+        standard_user = baker.make(User)
+        owner = baker.make(User)
+        self.item.collection.owners.add(owner)
+        viewer = baker.make(User)
+        content_type = ContentType.objects.get_for_model(Item)
+        view_permission = Permission.objects.get(
+            codename="view_item", content_type=content_type
+        )
+        viewer.user_permissions.add(view_permission)
+
+        tests = [
+            (
+                "All users can view public items",
+                standard_user,
+                Item.VisibilityChoices.PUBLIC,
+                200,
+            ),
+            (
+                "Not all users can view private items",
+                standard_user,
+                Item.VisibilityChoices.PRIVATE,
+                404,
+            ),
+            (
+                "Owners can view private items",
+                owner,
+                Item.VisibilityChoices.PRIVATE,
+                200,
+            ),
+            (
+                "Viewers can view private items",
+                viewer,
+                Item.VisibilityChoices.PRIVATE,
+                200,
+            ),
+        ]
+
+        for message, user, visibility, status_code in tests:
+            with self.subTest(message, visibility=visibility):
+                self.client.force_login(user)
+                self.item.visibility = visibility
+                self.item.save()
+                response = self.client.get(self.url)
+                self.assertEqual(response.status_code, status_code)
+
+        with self.subTest("Unauthenticated users can view public items"):
+            self.item.visibility = Item.VisibilityChoices.PUBLIC
+            self.item.save()
+            self.client.logout()
+            response = self.client.get(self.url)
+            self.assertEqual(response.status_code, 200)

@@ -38,7 +38,7 @@ urlpatterns = (
     ),
     path(
         "collections/<int:collection__pk>-<slug:collection__slug>/items/<int:pk>-<slug:slug>/",
-        views.ItemCreateView.as_view(),
+        views.ItemDetailView.as_view(),
         name="item-detail",
     ),
     path(

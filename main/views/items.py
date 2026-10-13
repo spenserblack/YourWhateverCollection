@@ -5,15 +5,14 @@ from typing import Any, override
 from django.contrib import messages
 from django.contrib.auth.mixins import UserPassesTestMixin
 from django.forms import ModelForm
-from django.http import HttpResponseNotFound
 from django.shortcuts import get_object_or_404, redirect
 from django.utils.text import slugify
-from django.views import View
-from django.views.generic import TemplateView
+from django.views.generic import DetailView, TemplateView
 
 from ..forms import ItemForm
 from ..models import Collection as CollectionModel
 from ..models import Item as ItemModel
+from ..models import Stat as StatModel
 
 
 class ItemCreateView(UserPassesTestMixin, TemplateView):
@@ -90,6 +89,56 @@ class ItemCreateView(UserPassesTestMixin, TemplateView):
         return context
 
 
-class ItemDetailView(View):
-    def get(self, request, *args, **kwargs):
-        return HttpResponseNotFound("TODO")
+# TODO: Somewhere in this view, we should define and pass stat *definitions* to the
+#       template. This would allow the template to display newly added definitions as
+#       null values. We could use the advanced features of prefetch_related or
+#       prefetch_related_objects to limit to the currently viewed item.
+class ItemDetailView(UserPassesTestMixin, DetailView):
+    model = ItemModel
+    query_pk_and_slug = True
+    context_object_name = "item"
+
+    collection_pk_kwarg = "collection__pk"
+    collection_slug_kwarg = "collection__slug"
+    collection_context_object_name = "collection"
+
+    @override
+    def setup(self, request, *args, **kwargs):
+        super().setup(request, *args, **kwargs)
+        self.collection = get_object_or_404(
+            CollectionModel,
+            pk=kwargs[self.collection_pk_kwarg],
+            slug=kwargs[self.collection_slug_kwarg],
+        )
+
+    @override
+    def test_func(self):
+        user = self.request.user
+        return (
+            self.collection.is_public()
+            or self.collection.is_owned_by(user)
+            or user.has_perm("main.view_item")
+        )
+
+    _STAT_REVERSE_RELATIONS = [
+        f"stats__{relation}" for relation in StatModel.reverse_relation_names
+    ]
+
+    @override
+    def get_queryset(self):
+        base_qs = super().get_queryset().filter(collection=self.collection)
+        user = self.request.user
+        if user.has_perm("main.view_item"):
+            return base_qs
+        qs = base_qs.filter(visibility=ItemModel.VisibilityChoices.PUBLIC)
+        # TODO: Either use same ownership strategy as collections, or make sure to
+        #       document that collection owners can see private items. Or should the
+        #       visibility field just be completely removed from items, relying on
+        #       collection visibility?
+        #
+        #       Overall, the TODO is to just figure out *what* to do.
+        if user.is_authenticated:
+            qs |= base_qs.filter(collection__owners__pk=user.pk)
+        return qs.select_related("collection").prefetch_related(
+            "stats", "stats__definition", *self._STAT_REVERSE_RELATIONS
+        )

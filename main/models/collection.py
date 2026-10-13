@@ -87,6 +87,12 @@ class Collection(models.Model):
         ),
     )
 
+    def is_public(self):
+        return self.visibility == self.VisibilityChoices.PUBLIC
+
+    def is_private(self):
+        return self.visibility == self.VisibilityChoices.PRIVATE
+
     def get_stat_forms(self, *args, **kwargs):
         """
         Uses the stat definitions associated with this collection to generate forms for

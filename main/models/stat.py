@@ -41,8 +41,8 @@ class Stat(models.Model):
         Item,
         on_delete=models.CASCADE,
         verbose_name=_("item"),
-        related_name="items",
-        related_query_name="item",
+        related_name="stats",
+        related_query_name="stat",
     )
 
     KindChoices = StatDefinition.KindChoices
