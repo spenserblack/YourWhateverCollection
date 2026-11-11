@@ -1,6 +1,6 @@
 __all__ = ("ItemCreateView", "ItemDetailView")
 
-from typing import Any, override
+from typing import Any, Generator, override
 
 from django.contrib import messages
 from django.contrib.auth.mixins import UserPassesTestMixin
@@ -89,10 +89,6 @@ class ItemCreateView(UserPassesTestMixin, TemplateView):
         return context
 
 
-# TODO: Somewhere in this view, we should define and pass stat *definitions* to the
-#       template. This would allow the template to display newly added definitions as
-#       null values. We could use the advanced features of prefetch_related or
-#       prefetch_related_objects to limit to the currently viewed item.
 class ItemDetailView(UserPassesTestMixin, DetailView):
     model = ItemModel
     query_pk_and_slug = True
@@ -140,5 +136,25 @@ class ItemDetailView(UserPassesTestMixin, DetailView):
         if user.is_authenticated:
             qs |= base_qs.filter(collection__owners__pk=user.pk)
         return qs.select_related("collection").prefetch_related(
-            "stats", "stats__definition", *self._STAT_REVERSE_RELATIONS
+            "collection__stat_definitions",
+            "stats",
+            "stats__definition",
+            *self._STAT_REVERSE_RELATIONS,
         )
+
+    @override
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context["stats"] = list(self._get_stats())
+        return context
+
+    def _get_stats(self) -> Generator[tuple[str, Any | None], Any, None]:
+        definitions = self.object.collection.stat_definitions.all()
+        value_map: dict[int, Any] = {
+            stat.definition.pk: stat.get_reverse_relation_value
+            for stat in self.object.stats.all()
+        }
+        for definition in definitions:
+            label: str = definition.label
+            value = value_map.get(definition.pk)
+            yield (label, value)

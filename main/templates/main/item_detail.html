@@ -6,19 +6,12 @@
     </div>
   </div>
   <h3>{{ item }}</h3>
-  {% comment "TODO" %}
-    Because we're iterating over actual stats related to the item, we miss newly added stat
-    definitions that were created *after* the item was created. These should probably still be
-    displayed, treated as a null value.
-  {% endcomment %}
-  {% with stats=item.stats.all %}
-    {% if stats %}
-      <dl>
-        {% for stat in stats %}
-          <dt>{{ stat.definition.label }}</dt>
-          <dd>{{ stat.get_reverse_relation_value }}</dd>
-        {% endfor %}
-      </dl>
-    {% endif %}
-  {% endwith %}
+  {% if stats %}
+    <dl>
+      {% for label, value in stats %}
+        <dt>{{ label }}</dt>
+        <dd>{{ value|default:"---" }}</dd>
+      {% endfor %}
+    </dl>
+  {% endif %}
 {% endblock main %}

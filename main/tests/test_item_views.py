@@ -5,6 +5,7 @@ from django.contrib.auth.models import Permission
 from django.contrib.contenttypes.models import ContentType
 from django.test import TestCase
 from django.urls import reverse
+from django.utils.html import format_html
 from model_bakery import baker
 
 from ..models import (
@@ -197,3 +198,64 @@ class TestItemDetailView(TestCase):
             self.client.logout()
             response = self.client.get(self.url)
             self.assertEqual(response.status_code, 200)
+
+    def test_stat_visibility(self):
+        viewer = baker.make(User)
+        content_type = ContentType.objects.get_for_model(Item)
+        view_permission = Permission.objects.get(
+            codename="view_item", content_type=content_type
+        )
+        viewer.user_permissions.add(view_permission)
+        self.client.force_login(viewer)
+
+        stat_description = baker.make(
+            StatSmallText,
+            item=self.item,
+            definition__collection=self.item.collection,
+            definition__kind=StatDefinition.KindChoices.SMALL_TEXT,
+            defintion__label="Description",
+            value="This is a description of Dr. Acula.",
+        )
+        stat_review = baker.make(
+            StatSmallText,
+            item=self.item,
+            definition__collection=self.item.collection,
+            definition__kind=StatDefinition.KindChoices.SMALL_TEXT,
+            defintion__label="Review",
+            value="It's good!",
+        )
+        new_definition = baker.make(
+            StatDefinition,
+            collection=self.item.collection,
+            kind=StatDefinition.KindChoices.SMALL_TEXT,
+            label="New definition",
+        )
+
+        # NOTE: We delete the review's definition to prove that deleted definitions do not show up on the item's details.
+        stat_review.definition.delete()
+
+        STAT_FORMAT = "<dt>{label}</dt><dd>{value}</dd>"
+
+        description_needle = format_html(
+            STAT_FORMAT,
+            label=stat_description.definition.label,
+            value=stat_description.value,
+        )
+        review_needle = format_html(
+            STAT_FORMAT, label=stat_review.definition.label, value=stat_review.value
+        )
+        new_definition_needle = format_html(
+            STAT_FORMAT, label=new_definition.label, value="---"
+        )
+
+        response = self.client.get(self.url)
+        self.assertEqual(response.status_code, 200)
+
+        with self.subTest("The description stat is displayed"):
+            self.assertContains(response, description_needle, count=1, html=True)
+
+        with self.subTest("The review stat with a deleted definition is not displayed"):
+            self.assertNotContains(response, review_needle, html=True)
+
+        with self.subTest("The new definition is displayed without a value"):
+            self.assertContains(response, new_definition_needle, count=1, html=True)
