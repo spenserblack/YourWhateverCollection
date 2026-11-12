@@ -1,10 +1,12 @@
-__all__ = ("ItemCreateView", "ItemDetailView")
+__all__ = ("ItemCreateView", "ItemDetailView", "ItemUpdateView")
 
+from collections.abc import Iterable
 from typing import Any, Generator, override
 
 from django.contrib import messages
 from django.contrib.auth.mixins import UserPassesTestMixin
 from django.forms import ModelForm
+from django.http import HttpResponse
 from django.shortcuts import get_object_or_404, redirect
 from django.utils.text import slugify
 from django.views.generic import DetailView, TemplateView
@@ -15,7 +17,7 @@ from ..models import Item as ItemModel
 from ..models import Stat as StatModel
 
 
-class ItemCreateView(UserPassesTestMixin, TemplateView):
+class _ItemFormView(TemplateView):
     model = ItemModel
     form_class = ItemForm
 
@@ -35,11 +37,6 @@ class ItemCreateView(UserPassesTestMixin, TemplateView):
         )
 
     @override
-    def test_func(self):
-        user = self.request.user
-        return self.collection.is_owned_by(user) or user.has_perm("main.add_item")
-
-    @override
     def get(self, request, *args, **kwargs):
         self.main_form = self.get_main_form()
         self.stat_forms = self.get_stat_forms()
@@ -56,25 +53,38 @@ class ItemCreateView(UserPassesTestMixin, TemplateView):
         for form in self.stat_forms:
             is_valid = form.is_valid() and is_valid
         if not is_valid:
-            return self.render_to_response(self.get_context_data())
-        self.main_form.instance.collection = self.collection
-        self.main_form.instance.slug = slugify(self.main_form.instance.name)
-        self.main_form.instance.created_by = request.user
-        self.main_form.instance.last_updated_by = request.user
-        item = self.main_form.save()
-        for form in self.stat_forms:
-            form.instance.item = item
-            form.save()
-        messages.success(request, f"Created {item}!")
-        return redirect(item)
+            return self.forms_invalid(self.main_form, self.stat_forms)
+        return self.forms_valid(self.main_form, self.stat_forms)
 
-    def get_main_form(self, *args, prefix: str | None = None, **kwargs):
+    def forms_valid(
+        self, main_form: ItemForm, stat_forms: Iterable[ModelForm]
+    ) -> HttpResponse:
+        raise NotImplementedError("forms_valid must be overridden.")
+
+    def forms_invalid(self, main_form: ItemForm, stat_forms: Iterable[ModelForm]):
+        return self.render_to_response(self.get_context_data())
+
+    def get_main_form(
+        self,
+        *args,
+        prefix: str | None = None,
+        instance: ItemModel | None = None,
+        **kwargs,
+    ):
         if prefix is None:
             prefix = "main"
-        return self.form_class(*args, prefix=prefix, **kwargs)
+        if instance is None:
+            instance = self.get_main_instance()
+        return self.form_class(*args, prefix=prefix, instance=instance, **kwargs)
 
     def get_stat_forms(self, *args, **kwargs) -> list[ModelForm]:
         return self.collection.get_stat_forms(*args, **kwargs)
+
+    def get_main_instance(self) -> ItemModel | None:
+        return None
+
+    def get_success_message(self, item: ItemModel) -> str:
+        raise NotImplementedError("get_success_message must be overridden")
 
     @override
     def get_context_data(self, **kwargs):
@@ -87,6 +97,31 @@ class ItemCreateView(UserPassesTestMixin, TemplateView):
             }
         )
         return context
+
+
+class ItemCreateView(UserPassesTestMixin, _ItemFormView):
+
+    @override
+    def test_func(self):
+        user = self.request.user
+        return self.collection.is_owned_by(user) or user.has_perm("main.add_item")
+
+    @override
+    def get_success_message(self, item: ItemModel):
+        return f"Created {item}!"
+
+    @override
+    def forms_valid(self, main_form: ItemForm, stat_forms: Iterable[ModelForm]):
+        main_form.instance.collection = self.collection
+        main_form.instance.slug = slugify(main_form.instance.name)
+        main_form.instance.created_by = self.request.user
+        main_form.instance.last_updated_by = self.request.user
+        item = main_form.save()
+        for form in stat_forms:
+            form.instance.item = item
+            form.save()
+        messages.success(self.request, self.get_success_message(item))
+        return redirect(item)
 
 
 class ItemDetailView(UserPassesTestMixin, DetailView):
@@ -158,3 +193,62 @@ class ItemDetailView(UserPassesTestMixin, DetailView):
             label: str = definition.label
             value = value_map.get(definition.pk)
             yield (label, value)
+
+
+class ItemUpdateView(UserPassesTestMixin, _ItemFormView):
+    pk_kwarg = "pk"
+    slug_kwarg = "slug"
+    context_object_name = "item"
+
+    @override
+    def get(self, request, *args, **kwargs):
+        self.object = self.get_object()
+        return super().get(request, *args, **kwargs)
+
+    @override
+    def post(self, request, *args, **kwargs):
+        self.object = self.get_object()
+        return super().post(request, *args, **kwargs)
+
+    @override
+    def test_func(self):
+        user = self.request.user
+        return self.collection.is_owned_by(user) or user.has_perm("main.change_item")
+
+    def get_object(self, queryset=None) -> ItemModel:
+        if queryset is None:
+            queryset = self.get_queryset()
+        return get_object_or_404(
+            queryset, pk=self.kwargs[self.pk_kwarg], slug=self.kwargs[self.slug_kwarg]
+        )
+
+    def get_queryset(self):
+        return self.collection.items.all()
+
+    @override
+    def get_main_instance(self):
+        return self.object
+
+    def get_stat_forms(self, *args, **kwargs) -> list[ModelForm]:
+        instances = [stat.get_subclass() for stat in self.object.stats.all()]
+        return self.collection.get_stat_forms(*args, instances=instances, **kwargs)
+
+    @override
+    def get_success_message(self, item: ItemModel):
+        return f"Updated {item}!"
+
+    @override
+    def forms_valid(self, main_form: ItemForm, stat_forms: Iterable[ModelForm]):
+        main_form.instance.last_updated_by = self.request.user
+        item = main_form.save()
+        for form in stat_forms:
+            form.instance.item = item
+            form.save()
+        messages.success(self.request, self.get_success_message(item))
+        return redirect(item)
+
+    @override
+    def get_context_data(self, **kwargs):
+        context: dict[str, Any] = super().get_context_data(**kwargs)
+        context[self.context_object_name] = self.object
+        return context

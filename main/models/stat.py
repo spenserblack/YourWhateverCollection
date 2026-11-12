@@ -54,6 +54,16 @@ class Stat(models.Model):
     def _unknown_kind_error(self):
         return NotImplementedError(f"unknown kind {self.kind}")
 
+    def get_subclass(self):
+        """
+        Gets the subclass containing this stat's actual value.
+        """
+        try:
+            subclass = getattr(self, self.get_reverse_relation_name())
+        except AttributeError as exc:
+            raise self._unknown_kind_error() from exc
+        return subclass
+
     def get_reverse_relation_name(self):
         """
         Gets the name of the reverse relation.
@@ -70,10 +80,7 @@ class Stat(models.Model):
         """
         Gets the value stored by the reverse relation.
         """
-        try:
-            reverse_relation = getattr(self, self.get_reverse_relation_name())
-        except AttributeError as exc:
-            raise self._unknown_kind_error() from exc
+        reverse_relation = self.get_subclass()
         return reverse_relation.value
 
     reverse_relation_names = set(_KIND_TO_REVERSE_RELATION.values())

@@ -1,5 +1,7 @@
 __all__ = ("Collection",)
 
+from collections.abc import Iterable
+
 from django.contrib.auth.models import AbstractUser
 from django.db import models
 from django.urls import reverse
@@ -93,18 +95,36 @@ class Collection(models.Model):
     def is_private(self):
         return self.visibility == self.VisibilityChoices.PRIVATE
 
-    def get_stat_forms(self, *args, **kwargs):
+    _FORBIDDEN_STAT_FORM_KWARGS = ("prefix", "instance")
+
+    def get_stat_forms(self, *args, instances: Iterable | None = None, **kwargs):
         """
         Uses the stat definitions associated with this collection to generate forms for
         an item.
 
         All arguments are passed to the form, except a kwarg called ``prefix``, which
         will raise an error.
+
+        ``instances`` should be an iterable of concrete stat instances. These will be
+        used for form instances.
         """
-        if "prefix" in kwargs:
-            raise ValueError("`prefix` is not an allowed kwarg for this method.")
+        for forbidden_kwarg in self._FORBIDDEN_STAT_FORM_KWARGS:
+            if forbidden_kwarg in kwargs:
+                raise ValueError(
+                    f"`{forbidden_kwarg}` is not an allowed kwarg for this method."
+                )
+
+        # NOTE: Maps stat definition PKs to instances.
+        instance_map = (
+            {instance.definition.pk: instance for instance in instances}
+            if instances is not None
+            else {}
+        )
+
         return [
-            stat_definition.as_form(*args, **kwargs)
+            stat_definition.as_form(
+                *args, **{**kwargs, "instance": instance_map.get(stat_definition.pk)}
+            )
             for stat_definition in self.stat_definitions.all()
         ]
 

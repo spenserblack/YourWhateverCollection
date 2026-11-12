@@ -9,11 +9,6 @@ version.
 
 Self-explanatory.
 
-### Item update page
-
-The implementation should be similar to the item create page, except that each
-stat form needs an instance defined if it exists.
-
 ### Item delete view
 
 Self-explanatory.

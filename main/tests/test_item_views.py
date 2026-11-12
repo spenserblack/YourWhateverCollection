@@ -259,3 +259,113 @@ class TestItemDetailView(TestCase):
 
         with self.subTest("The new definition is displayed without a value"):
             self.assertContains(response, new_definition_needle, count=1, html=True)
+
+
+class TestItemUpdateView(TestCase):
+    def setUp(self):
+        super().setUp()
+        self.item = baker.make(
+            Item,
+            collection__name="Movies",
+            collection__slug="movies",
+            collection__visibility=Collection.VisibilityChoices.PUBLIC,
+            name="Dr. Acula",
+            slug="dr-acula",
+            visibility=Item.VisibilityChoices.PUBLIC,
+        )
+        self.url = reverse(
+            "main:item-update",
+            kwargs={
+                "collection__pk": self.item.collection.pk,
+                "collection__slug": self.item.collection.slug,
+                "pk": self.item.pk,
+                "slug": self.item.slug,
+            },
+        )
+
+    def test_unauthenticated(self):
+        """
+        It redirects to the login page.
+        """
+        response = self.client.get(self.url)
+        self.assertRedirects(response, f"{settings.LOGIN_URL}?next={self.url}")
+
+    def test_permissions(self):
+        standard_user = baker.make(User)
+        owner = baker.make(User)
+        self.item.collection.owners.add(owner)
+        editor = baker.make(User)
+        content_type = ContentType.objects.get_for_model(Item)
+        change_permission = Permission.objects.get(
+            codename="change_item", content_type=content_type
+        )
+        editor.user_permissions.add(change_permission)
+
+        tests = [
+            ("Standard user", standard_user, 403),
+            ("Owner", owner, 200),
+            ("Staff with change permission", editor, 200),
+        ]
+
+        for message, user, status_code in tests:
+            with self.subTest(message):
+                self.client.force_login(user)
+                response = self.client.get(self.url)
+                self.assertEqual(response.status_code, status_code)
+
+    def test_post(self):
+        """
+        It creates an item if the main form and all stat forms are valid.
+        """
+        # NOTE: An existing instance.
+        description = baker.make(
+            StatSmallText,
+            definition__collection=self.item.collection,
+            definition__kind=StatDefinition.KindChoices.SMALL_TEXT,
+            definition__label="Description",
+            item=self.item,
+        )
+
+        # NOTE: A new stat definition.
+        rating = baker.make(
+            StatDefinition,
+            collection=self.item.collection,
+            kind=StatDefinition.KindChoices.FIVE_STAR_RATING,
+            label="Rating",
+        )
+
+        editor = baker.make(User)
+        content_type = ContentType.objects.get_for_model(Item)
+        change_permission = Permission.objects.get(
+            codename="change_item", content_type=content_type
+        )
+        editor.user_permissions.add(change_permission)
+        self.client.force_login(editor)
+
+        DESCRIPTION = "A movie about a vampire"
+        RATING = Decimal("4.5")
+
+        data = {
+            "main-name": "Dr. Acula",
+            "main-visibility": Item.VisibilityChoices.PUBLIC,
+            f"{description.definition.pk}-value": DESCRIPTION,
+            f"{rating.pk}-value": RATING,
+        }
+
+        response = self.client.post(self.url, data)
+
+        item = Item.objects.get()
+        description.refresh_from_db()
+
+        with self.subTest("A stat for the description was updated"):
+            self.assertEqual(description.value, DESCRIPTION)
+
+        with self.subTest("A stat for the rating was created"):
+            self.assertTrue(
+                StatFiveStarRating.objects.filter(
+                    definition=rating, item=item, value=RATING
+                ).exists()
+            )
+
+        with self.subTest("It redirects to the item's detail view"):
+            self.assertRedirects(response, item.get_absolute_url())

@@ -5,7 +5,15 @@
       <h2><a href="{{ item.collection.get_absolute_url }}">{{ item.collection }}</a></h2>
     </div>
   </div>
-  <h3>{{ item }}</h3>
+  <div class="row">
+    <div class="col-lg-8">
+      <h3>{{ item }}</h3>
+    </div>
+    <div class="col-lg-4">
+      {# TODO Only show this button to those with permission to edit this item #}
+      <a href="{% url 'main:item-update' item.collection.pk item.collection.slug item.pk item.slug %}" class="button primary">Edit</a>
+    </div>
+  </div>
   {% if stats %}
     <dl>
       {% for label, value in stats %}
