@@ -181,10 +181,11 @@ class ItemDetailView(UserPassesTestMixin, DetailView):
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
         user = self.request.user
+        is_owner = self.collection.is_owned_by(user)
         context.update(
             {
-                "has_change_perm": self.collection.is_owned_by(user)
-                or user.has_perm("main.change_item"),
+                "has_change_perm": is_owner or user.has_perm("main.change_item"),
+                "has_delete_perm": is_owner or user.has_perm("main.delete_item"),
                 "stats": list(self._get_stats()),
             }
         )

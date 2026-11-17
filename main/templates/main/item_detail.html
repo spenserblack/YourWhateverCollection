@@ -9,11 +9,14 @@
     <div class="col-lg-8">
       <h3>{{ item }}</h3>
     </div>
-    {% if has_change_perm %}
-      <div class="col-lg-4">
+    <div class="col-lg-4">
+      {% if has_change_perm %}
         <a href="{% url 'main:item-update' item.collection.pk item.collection.slug item.pk item.slug %}" class="button primary">Edit</a>
+      {% endif %}
+      {% if has_delete_perm %}
+        <a href="{% url 'main:item-delete' item.collection.pk item.collection.slug item.pk item.slug %}" class="button danger">Delete</a>
+      {% endif %}
       </div>
-    {% endif %}
   </div>
   {% if stats %}
     <dl>

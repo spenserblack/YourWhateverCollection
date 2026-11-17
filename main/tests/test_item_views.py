@@ -247,6 +247,54 @@ class TestItemDetailView(TestCase):
                 response = self.client.get(self.url)
                 self.assertContains(response, NEEDLE, html=True, count=1)
 
+    def test_delete_link(self):
+        self.item.visibility = Item.VisibilityChoices.PUBLIC
+        self.item.save()
+        standard_user = baker.make(User, username="standard_user")
+        owner = baker.make(User, username="owner")
+        self.item.collection.owners.add(owner)
+        viewer = baker.make(User, username="viewer")
+        content_type = ContentType.objects.get_for_model(Item)
+        view_permission = Permission.objects.get(
+            codename="view_item", content_type=content_type
+        )
+        viewer.user_permissions.add(view_permission)
+        deleter = baker.make(User, username="deleter")
+        delete_permission = Permission.objects.get(
+            codename="delete_item", content_type=content_type
+        )
+        deleter.user_permissions.add(delete_permission)
+        negative_tests = [standard_user, viewer]
+        positive_tests = [owner, deleter]
+        NEEDLE = format_html(
+            '<a href="{url}" class="button danger">Delete</a>',
+            url=reverse(
+                "main:item-delete",
+                kwargs={
+                    "collection__pk": self.item.collection.pk,
+                    "collection__slug": self.item.collection.slug,
+                    "pk": self.item.pk,
+                    "slug": self.item.slug,
+                },
+            ),
+        )
+
+        for user in negative_tests:
+            with self.subTest(
+                "The button is not shown to users without permission", user=user
+            ):
+                self.client.force_login(user)
+                response = self.client.get(self.url)
+                self.assertNotContains(response, NEEDLE, html=True)
+
+        for user in positive_tests:
+            with self.subTest(
+                "The button is shown to users with permission", user=user
+            ):
+                self.client.force_login(user)
+                response = self.client.get(self.url)
+                self.assertContains(response, NEEDLE, html=True, count=1)
+
     def test_stat_visibility(self):
         viewer = baker.make(User)
         content_type = ContentType.objects.get_for_model(Item)
