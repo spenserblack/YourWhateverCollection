@@ -1,0 +1,11 @@
+{% extends "main/base.html" %}
+{% block main %}
+  <h2>{{ collection }}</h2>
+  <h3>Delete {{ item }}?</h3>
+  <form method="POST">
+    {% csrf_token %}
+    {{ form }}
+    {# TODO Create a `danger` color #}
+    <button type="submit" class="danger">Delete</button>
+  </form>
+{% endblock main %}

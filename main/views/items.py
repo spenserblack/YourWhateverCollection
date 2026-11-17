@@ -1,4 +1,4 @@
-__all__ = ("ItemCreateView", "ItemDetailView", "ItemUpdateView")
+__all__ = ("ItemCreateView", "ItemDetailView", "ItemUpdateView", "ItemDeleteView")
 
 from collections.abc import Iterable
 from typing import Any, Generator, override
@@ -9,7 +9,7 @@ from django.forms import ModelForm
 from django.http import HttpResponse
 from django.shortcuts import get_object_or_404, redirect
 from django.utils.text import slugify
-from django.views.generic import DetailView, TemplateView
+from django.views.generic import DeleteView, DetailView, TemplateView
 
 from ..forms import ItemForm
 from ..models import Collection as CollectionModel
@@ -259,3 +259,37 @@ class ItemUpdateView(UserPassesTestMixin, _ItemFormView):
         context: dict[str, Any] = super().get_context_data(**kwargs)
         context[self.context_object_name] = self.object
         return context
+
+
+class ItemDeleteView(UserPassesTestMixin, DeleteView):
+    model = ItemModel
+    query_pk_and_slug = True
+    context_object_name = "item"
+
+    collection_pk_kwarg = "collection__pk"
+    collection_slug_kwarg = "collection__slug"
+    collection_context_object_name = "collection"
+
+    @override
+    def setup(self, request, *args, **kwargs):
+        super().setup(request, *args, **kwargs)
+        self.collection = get_object_or_404(
+            CollectionModel,
+            pk=kwargs[self.collection_pk_kwarg],
+            slug=kwargs[self.collection_slug_kwarg],
+        )
+
+    @override
+    def test_func(self):
+        user = self.request.user
+        return self.collection.is_owned_by(user) or user.has_perm("main.delete_item")
+
+    @override
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context["collection"] = self.collection
+        return context
+
+    @override
+    def get_success_url(self):
+        return self.collection.get_absolute_url()

@@ -9,6 +9,7 @@ __all__ = (
     "ItemCreateView",
     "ItemDetailView",
     "ItemUpdateView",
+    "ItemDeleteView",
     "StatDefinitionCreateView",
     "StatDefinitionUpdateView",
     "StatDefinitionDeleteView",
@@ -28,7 +29,7 @@ from .collections import (
     CollectionListView,
     CollectionUpdateView,
 )
-from .items import ItemCreateView, ItemDetailView, ItemUpdateView
+from .items import ItemCreateView, ItemDeleteView, ItemDetailView, ItemUpdateView
 from .stat_definitions import (
     StatDefinitionCreateView,
     StatDefinitionDeleteView,

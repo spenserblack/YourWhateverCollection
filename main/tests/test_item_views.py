@@ -417,3 +417,73 @@ class TestItemUpdateView(TestCase):
 
         with self.subTest("It redirects to the item's detail view"):
             self.assertRedirects(response, item.get_absolute_url())
+
+
+class TestItemDeleteView(TestCase):
+    def setUp(self):
+        super().setUp()
+        self.item = baker.make(
+            Item,
+            collection__name="Movies",
+            collection__slug="movies",
+            collection__visibility=Collection.VisibilityChoices.PUBLIC,
+            name="Dr. Acula",
+            slug="dr-acula",
+            visibility=Item.VisibilityChoices.PUBLIC,
+        )
+        self.url = reverse(
+            "main:item-delete",
+            kwargs={
+                "collection__pk": self.item.collection.pk,
+                "collection__slug": self.item.collection.slug,
+                "pk": self.item.pk,
+                "slug": self.item.slug,
+            },
+        )
+
+    def test_unauthenticated(self):
+        """
+        It redirects to the login page.
+        """
+        response = self.client.get(self.url)
+        self.assertRedirects(response, f"{settings.LOGIN_URL}?next={self.url}")
+
+    def test_permissions(self):
+        standard_user = baker.make(User)
+        owner = baker.make(User)
+        self.item.collection.owners.add(owner)
+        deleter = baker.make(User)
+        content_type = ContentType.objects.get_for_model(Item)
+        delete_permission = Permission.objects.get(
+            codename="delete_item", content_type=content_type
+        )
+        deleter.user_permissions.add(delete_permission)
+
+        tests = [
+            ("Standard user", standard_user, 403),
+            ("Owner", owner, 200),
+            ("Staff with delete permission", deleter, 200),
+        ]
+
+        for message, user, status_code in tests:
+            with self.subTest(message):
+                self.client.force_login(user)
+                response = self.client.get(self.url)
+                self.assertEqual(response.status_code, status_code)
+
+    def test_post(self):
+        deleter = baker.make(User)
+        content_type = ContentType.objects.get_for_model(Item)
+        delete_permission = Permission.objects.get(
+            codename="delete_item", content_type=content_type
+        )
+        deleter.user_permissions.add(delete_permission)
+        self.client.force_login(deleter)
+
+        response = self.client.post(self.url)
+
+        with self.subTest("It deletes the item"):
+            self.assertFalse(Item.objects.filter(pk=self.item.pk).exists())
+
+        with self.subTest("It redirects to the collection's detail view"):
+            self.assertRedirects(response, self.item.collection.get_absolute_url())
