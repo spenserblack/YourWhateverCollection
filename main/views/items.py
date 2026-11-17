@@ -180,7 +180,14 @@ class ItemDetailView(UserPassesTestMixin, DetailView):
     @override
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        context["stats"] = list(self._get_stats())
+        user = self.request.user
+        context.update(
+            {
+                "has_change_perm": self.collection.is_owned_by(user)
+                or user.has_perm("main.change_item"),
+                "stats": list(self._get_stats()),
+            }
+        )
         return context
 
     def _get_stats(self) -> Generator[tuple[str, Any | None], Any, None]:

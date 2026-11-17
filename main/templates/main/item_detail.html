@@ -9,10 +9,11 @@
     <div class="col-lg-8">
       <h3>{{ item }}</h3>
     </div>
-    <div class="col-lg-4">
-      {# TODO Only show this button to those with permission to edit this item #}
-      <a href="{% url 'main:item-update' item.collection.pk item.collection.slug item.pk item.slug %}" class="button primary">Edit</a>
-    </div>
+    {% if has_change_perm %}
+      <div class="col-lg-4">
+        <a href="{% url 'main:item-update' item.collection.pk item.collection.slug item.pk item.slug %}" class="button primary">Edit</a>
+      </div>
+    {% endif %}
   </div>
   {% if stats %}
     <dl>
