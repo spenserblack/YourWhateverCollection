@@ -30,6 +30,22 @@ named collections and dynamically defined stats for collections' items.
    Call the install command (e.g. `pnpm i`) for your preferred Node package
    manager.
 
+## AI Usage
+
+At the time of the first public release, _no AI,_ including but not limited to:
+
+- AI agents
+- LLM-powered autocompletions
+- code copied and pasted from a chatbot's output
+
+has been used in this application's development. It cannot be guaranteed that an
+external contributor may use AI tools. If a _maintainer_ ever submits
+AI-generated code, or uses an AI agent to submit code on their behalf, this
+section should be updated.
+
+The intent of this section isn't to condemn AI users, but to ensure readers that
+this project is written and maintained by a real human.
+
 [npm]: https://www.npmjs.com/
 [pnpm]: https://pnpm.io/
 [yarn]: https://yarnpkg.com/
