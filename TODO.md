@@ -26,3 +26,8 @@ This allows for various deployments.
 
 A lot of verbose names use the translation helper functions, but there's text in
 the templates that are hard-coded to be only English.
+
+### Documentation
+
+- Contributing
+- AI policy
