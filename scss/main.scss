@@ -6,6 +6,7 @@ $font-family: Georgia, "Times New Roman", Times, serif;
 // - primary: the main color for theming
 // - attention: color to draw attention
 // - secondary: lower priority color that is not meant to grab much attention
+// - danger: destructive actions, and errors, bad stuff can happen or has happened
 // - COLOR-contrast: a color (typically a text color) that contrasts with COLOR
 
 $dark-theme: (
@@ -17,6 +18,8 @@ $dark-theme: (
   "attention-contrast": #fff,
   "secondary": #ccc,
   "secondary-contrast": #000,
+  "danger": #f76,
+  "danger-contrast": #000,
 );
 $light-theme: (
   "bg": #fff,
@@ -27,6 +30,8 @@ $light-theme: (
   "attention-contrast": #000,
   "secondary": #666,
   "secondary-contrast": #fff,
+  "danger": #d43,
+  "danger-contrast": #fff,
 );
 
 @mixin theme-vars($theme) {
@@ -106,5 +111,9 @@ button,
   &.secondary {
     background-color: var(--secondary);
     color: var(--secondary-contrast);
+  }
+  &.danger {
+    background-color: var(--danger);
+    color: var(--danger-contrast);
   }
 }
