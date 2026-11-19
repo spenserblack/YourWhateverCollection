@@ -10,8 +10,17 @@
       {% endif %}
     </div>
   </div>
-  {# TODO List items here #}
+  <h3>Items</h3>
   {# TODO Add a button to add a new item #}
+  {% if not items %}
+    <p>There are currently no items in this collection.</p>
+  {% else %}
+    <ul>
+      {% for item in items %}
+        <li><a href="{{ item.get_absolute_url }}">{{ item }}</a></li>
+      {% endfor %}
+    </ul>
+  {% endif %}
   <h3>Related collections</h3>
   <p>
     Related collections are collections where items maybe be related. For example, a collection

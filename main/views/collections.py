@@ -26,6 +26,7 @@ from django.views.generic import (
 
 from ..forms import CollectionBrowseForm, CollectionForm
 from ..models import Collection as CollectionModel
+from ..models import Item as ItemModel
 
 
 class _ViewCollectionMixin:
@@ -87,6 +88,18 @@ class CollectionDetailView(_ViewCollectionMixin, DetailView):
         "main.delete_collectionrelation",
     )
 
+    def get_items(self, collection: CollectionModel):
+        user = self.request.user
+        # TODO: Either use same ownership strategy as collections, or make sure to
+        #       document that collection owners can see private items. Or should the
+        #       visibility field just be completely removed from items, relying on
+        #       collection visibility?
+        #
+        #       Overall, the TODO is to just figure out *what* to do.
+        if collection.is_owned_by(user) or user.has_perm("main.view_item"):
+            return collection.items.all()
+        return collection.items.filter(visibility=ItemModel.VisibilityChoices.PUBLIC)
+
     def get_related_collections(self, collection: CollectionModel):
         user = self.request.user
 
@@ -112,6 +125,7 @@ class CollectionDetailView(_ViewCollectionMixin, DetailView):
             {
                 "owns_collection": user.is_authenticated
                 and self.object in user.collections.all(),
+                "items": self.get_items(self.object),
                 "related_collections": self.get_related_collections(self.object),
             }
         )

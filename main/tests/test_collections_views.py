@@ -6,7 +6,7 @@ from django.urls import reverse, reverse_lazy
 from django.utils.html import format_html, format_html_join
 from model_bakery import baker
 
-from ..models import Collection, CollectionRelation, StatDefinition, User
+from ..models import Collection, CollectionRelation, Item, StatDefinition, User
 
 
 class TestCollectionListView(TestCase):
@@ -212,6 +212,69 @@ class TestCollectionDetailView(TestCase):
                 self.client.force_login(user)
                 response = self.client.get(self.url)
                 self.assertContains(response, needle, html=True, count=1)
+
+    def test_items(self):
+        """
+        Items are shown depending on the user's permissions.
+        """
+        self.collection.visibility = Collection.VisibilityChoices.PUBLIC
+        self.collection.save()
+        standard_user = baker.make(User, username="standard_user")
+        owner = baker.make(User, username="owner")
+        self.collection.owners.add(owner)
+        item_viewer = baker.make(User, username="item_viewer")
+        item_content_type = ContentType.objects.get_for_model(Item)
+        item_view_permission = Permission.objects.get(
+            codename="view_item", content_type=item_content_type
+        )
+        item_viewer.user_permissions.add(item_view_permission)
+
+        public_item = baker.make(
+            Item,
+            collection=self.collection,
+            visibility=Item.VisibilityChoices.PUBLIC,
+            name="Public",
+            slug="public",
+        )
+        private_item = baker.make(
+            Item,
+            collection=self.collection,
+            visibility=Item.VisibilityChoices.PRIVATE,
+            name="Private",
+            slug="private",
+        )
+
+        ITEM_LINK_FORMAT = '<li><a href="{url}">{label}</a></li>'
+        PUBLIC_ITEM_NEEDLE = format_html(
+            ITEM_LINK_FORMAT, url=public_item.get_absolute_url(), label=str(public_item)
+        )
+        PRIVATE_ITEM_NEEDLE = format_html(
+            ITEM_LINK_FORMAT,
+            url=private_item.get_absolute_url(),
+            label=str(private_item),
+        )
+
+        positive_tests = [
+            (standard_user, PUBLIC_ITEM_NEEDLE),
+            (owner, PUBLIC_ITEM_NEEDLE),
+            (owner, PRIVATE_ITEM_NEEDLE),
+            (item_viewer, PUBLIC_ITEM_NEEDLE),
+            (item_viewer, PRIVATE_ITEM_NEEDLE),
+        ]
+
+        negative_tests = [(standard_user, PRIVATE_ITEM_NEEDLE)]
+
+        for user, needle in positive_tests:
+            with self.subTest("User can view the item", user=user):
+                self.client.force_login(user)
+                response = self.client.get(self.url)
+                self.assertContains(response, needle, html=True, count=1)
+
+        for user, needle in negative_tests:
+            with self.subTest("User cannot view the item", user=user):
+                self.client.force_login(user)
+                response = self.client.get(self.url)
+                self.assertNotContains(response, needle, html=True)
 
     def test_related_collections(self):
         """
