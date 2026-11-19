@@ -5,10 +5,6 @@ version.
 
 ## To do items
 
-### Collection delete view
-
-Self-explanatory.
-
 ### Add item relation views
 
 Self-explanatory.

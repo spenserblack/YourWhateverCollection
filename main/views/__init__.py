@@ -4,6 +4,7 @@ __all__ = (
     "CollectionListView",
     "CollectionCreateView",
     "CollectionUpdateView",
+    "CollectionDeleteView",
     "CollectionRelationCreateView",
     "CollectionRelationDeleteView",
     "ItemCreateView",
@@ -25,6 +26,7 @@ from .collection_relations import (
 )
 from .collections import (
     CollectionCreateView,
+    CollectionDeleteView,
     CollectionDetailView,
     CollectionListView,
     CollectionUpdateView,

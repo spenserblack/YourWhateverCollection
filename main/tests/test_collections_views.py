@@ -615,3 +615,61 @@ class TestCollectionUpdateView(TestCase):
 
         with self.subTest("It sets the last_updated_by field"):
             self.assertEqual(self.collection.last_updated_by, editor)
+
+
+class TestCollectionDeleteView(TestCase):
+    def setUp(self):
+        self.collection = baker.make(Collection)
+        self.url = reverse(
+            "main:collection-delete", kwargs=self.collection.get_absolute_url_kwargs()
+        )
+
+    def test_unauthenticated(self):
+        """
+        It redirects to the login page.
+        """
+        response = self.client.get(self.url)
+        self.assertRedirects(response, f"{settings.LOGIN_URL}?next={self.url}")
+
+    def test_permissions(self):
+        content_type = ContentType.objects.get_for_model(Collection)
+        owner = baker.make(User, username="owner")
+        self.collection.owners.add(owner)
+        deleter = baker.make(User, username="deleter")
+        delete_permission = Permission.objects.get(
+            codename="delete_collection", content_type=content_type
+        )
+        deleter.user_permissions.add(delete_permission)
+        viewer = baker.make(User, username="viewer")
+        view_permission = Permission.objects.get(
+            codename="view_collection", content_type=content_type
+        )
+        viewer.user_permissions.add(view_permission)
+
+        tests = [
+            ("Owners can delete collections", owner, 200),
+            ("Users with the delete permission can delete collections", deleter, 200),
+            ("Other users cannot delete collections", viewer, 404),
+        ]
+
+        for message, user, status_code in tests:
+            with self.subTest(message, user=user):
+                self.client.force_login(user)
+                response = self.client.get(self.url)
+                self.assertEqual(response.status_code, status_code)
+
+    def test_post(self):
+        deleter = baker.make(User, username="staff")
+        content_type = ContentType.objects.get_for_model(Collection)
+        delete_permission = Permission.objects.get(
+            codename="delete_collection", content_type=content_type
+        )
+        deleter.user_permissions.add(delete_permission)
+        self.client.force_login(deleter)
+        response = self.client.post(self.url)
+
+        with self.subTest("It deletes the record"):
+            self.assertFalse(Collection.objects.filter(pk=self.collection.pk).exists())
+
+        with self.subTest("It redirects to the collection list page"):
+            self.assertRedirects(response, reverse("main:collection-list"))

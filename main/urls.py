@@ -32,6 +32,11 @@ urlpatterns = (
         name="collection-update",
     ),
     path(
+        "collections/<int:pk>-<slug:slug>/delete/",
+        views.CollectionDeleteView.as_view(),
+        name="collection-delete",
+    ),
+    path(
         "collections/<int:collection__pk>-<slug:collection__slug>/items/new/",
         views.ItemCreateView.as_view(),
         name="item-create",

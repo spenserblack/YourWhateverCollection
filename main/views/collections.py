@@ -7,14 +7,22 @@ __all__ = (
     "CollectionListView",
     "CollectionCreateView",
     "CollectionUpdateView",
+    "CollectionDeleteView",
 )
 
 from typing import override
 
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.db.models import QuerySet
+from django.urls import reverse_lazy
 from django.utils.text import slugify
-from django.views.generic import CreateView, DetailView, ListView, UpdateView
+from django.views.generic import (
+    CreateView,
+    DeleteView,
+    DetailView,
+    ListView,
+    UpdateView,
+)
 
 from ..forms import CollectionBrowseForm, CollectionForm
 from ..models import Collection as CollectionModel
@@ -146,3 +154,21 @@ class CollectionUpdateView(LoginRequiredMixin, UpdateView):
     def form_valid(self, form: CollectionForm):
         form.instance.last_updated_by = self.request.user
         return super().form_valid(form)
+
+
+class CollectionDeleteView(LoginRequiredMixin, DeleteView):
+    model = CollectionModel
+    context_object_name = "collection"
+    query_pk_and_slug = True
+    success_url = reverse_lazy("main:collection-list")
+
+    @override
+    def get_queryset(self):
+        user = self.request.user
+        if not user.is_authenticated:
+            return self.model.objects.none()
+        base_qs: QuerySet[CollectionModel] = super().get_queryset()
+        if user.has_perm("main.delete_collection"):
+            return base_qs
+        # NOTE: Authenticated users can delete their own collections.
+        return base_qs.filter(owners__pk=user.pk)
