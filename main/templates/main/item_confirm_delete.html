@@ -5,7 +5,6 @@
   <form method="POST">
     {% csrf_token %}
     {{ form }}
-    {# TODO Create a `danger` color #}
     <button type="submit" class="danger">Delete</button>
   </form>
 {% endblock main %}
