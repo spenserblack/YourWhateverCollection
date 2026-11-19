@@ -276,6 +276,56 @@ class TestCollectionDetailView(TestCase):
                 response = self.client.get(self.url)
                 self.assertNotContains(response, needle, html=True)
 
+    def test_add_item_visibility(self):
+        needle = format_html(
+            '<a class="button primary" href="{url}">Add a new item</a>',
+            url=reverse(
+                "main:item-create",
+                kwargs={
+                    "collection__pk": self.collection.pk,
+                    "collection__slug": self.collection.slug,
+                },
+            ),
+        )
+
+        with self.subTest("Hidden from unauthenticated users"):
+            response = self.client.get(self.url)
+            self.assertNotContains(response, needle, html=True)
+
+        random_user = baker.make(User)
+        owner = baker.make(User)
+        creator = baker.make(User)
+        self.collection.owners.add(owner)
+        content_type = ContentType.objects.get_for_model(Item)
+        create_permission = Permission.objects.get(
+            codename="add_item", content_type=content_type
+        )
+        creator.user_permissions.add(create_permission)
+
+        negative_tests = [
+            ("Unrelated users cannot add items", random_user),
+        ]
+
+        positive_tests = [
+            ("Owners can add items", owner),
+            (
+                "Users with the main.add_item permission can add items",
+                creator,
+            ),
+        ]
+
+        for message, user in negative_tests:
+            with self.subTest(message):
+                self.client.force_login(user)
+                response = self.client.get(self.url)
+                self.assertNotContains(response, needle, html=True)
+
+        for message, user in positive_tests:
+            with self.subTest(message):
+                self.client.force_login(user)
+                response = self.client.get(self.url)
+                self.assertContains(response, needle, html=True, count=1)
+
     def test_related_collections(self):
         """
         It lists related collections that the user is allowed to see.
