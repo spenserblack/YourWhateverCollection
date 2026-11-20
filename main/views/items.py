@@ -187,6 +187,7 @@ class ItemDetailView(UserPassesTestMixin, DetailView):
                 "has_change_perm": is_owner or user.has_perm("main.change_item"),
                 "has_delete_perm": is_owner or user.has_perm("main.delete_item"),
                 "stats": list(self._get_stats()),
+                "relations": list(self._get_relations()),
             }
         )
         return context
@@ -201,6 +202,18 @@ class ItemDetailView(UserPassesTestMixin, DetailView):
             label: str = definition.label
             value = value_map.get(definition.pk)
             yield (label, value)
+
+    def _get_relations(self):
+        # TODO: Reduce queries, probably with a prefetch.
+        related_collections = self.object.collection.related.all()
+        return [
+            (collection, self._get_relations_for_collection(collection))
+            for collection in related_collections
+        ]
+
+    def _get_relations_for_collection(self, related_collection: CollectionModel):
+        # TODO: Limit based on permissions.
+        return related_collection.items.all() & self.object.related.all()
 
 
 class ItemUpdateView(UserPassesTestMixin, _ItemFormView):

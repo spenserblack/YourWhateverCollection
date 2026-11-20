@@ -72,6 +72,16 @@ urlpatterns = (
         name="collectionrelation-delete",
     ),
     path(
+        "collections/<int:collection__pk>-<slug:collection__slug>/items/<int:item__pk>-<slug:item__slug>/new-relation/<int:related_collection__pk>-<slug:related_collection__slug>/",
+        views.ItemRelationCreateView.as_view(),
+        name="itemrelation-create",
+    ),
+    path(
+        "items/<int:left__pk>-<slug:left__slug>/relation-to/<int:right__pk>-<slug:right__slug>/confirm-delete/",
+        views.ItemRelationDeleteView.as_view(),
+        name="itemrelation-delete",
+    ),
+    path(
         "collections/<int:collection__pk>-<slug:collection__slug>/stat-definitions/new/",
         views.StatDefinitionCreateView.as_view(),
         name="statdefinition-create",

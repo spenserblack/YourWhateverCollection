@@ -17,7 +17,8 @@ class ItemRelation(models.Model):
         Item,
         on_delete=models.CASCADE,
         verbose_name=_("left"),
-        related_name="+",
+        related_name="relations",
+        related_query_name="relation",
     )
     right = models.ForeignKey(
         Item,

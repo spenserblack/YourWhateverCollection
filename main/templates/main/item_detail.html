@@ -26,4 +26,22 @@
       {% endfor %}
     </dl>
   {% endif %}
+
+  {% for related_collection, related_items in relations %}
+    <div class="row">
+      <div class="col-lg-8">
+        <h4>{{ related_collection }}</h4>
+      </div>
+      <div class="col-lg-4">
+        <a href="{% url 'main:itemrelation-create' item.collection.pk item.collection.slug item.pk item.slug related_collection.pk related_collection.slug %}" class="button primary">Add relation</a>
+      </div>
+    </div>
+    {% if related_items %}
+      <ul>
+        {% for related_item in related_items %}
+          <li><a href="{{ related_item.get_absolute_url }}">{{ related_item }}</a></li>
+        {% endfor %}
+      </ul>
+    {% endif %}
+  {% endfor %}
 {% endblock main %}

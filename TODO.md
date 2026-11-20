@@ -5,15 +5,6 @@ version.
 
 ## To do items
 
-### Add item relation views
-
-Self-explanatory.
-
-### Show related items on the item detail page
-
-Self-explanatory. See [architecture](./docs/ARCHITECTURE.md) for more
-information.
-
 ### Define more settings with environment variables
 
 This allows for various deployments.

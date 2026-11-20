@@ -10,7 +10,9 @@ from model_bakery import baker
 
 from ..models import (
     Collection,
+    CollectionRelation,
     Item,
+    ItemRelation,
     StatDefinition,
     StatFiveStarRating,
     StatSmallText,
@@ -355,6 +357,33 @@ class TestItemDetailView(TestCase):
 
         with self.subTest("The new definition is displayed without a value"):
             self.assertContains(response, new_definition_needle, count=1, html=True)
+
+    def test_related_items(self):
+        related_item = baker.make(
+            Item,
+            collection__name="Actors",
+            collection__slug="actors",
+            collection__visibility=Collection.VisibilityChoices.PUBLIC,
+            name="Vlad",
+            slug="vlad",
+            visibility=Item.VisibilityChoices.PUBLIC,
+        )
+        baker.make(
+            CollectionRelation, left=self.item.collection, right=related_item.collection
+        )
+        baker.make(ItemRelation, left=self.item, right=related_item)
+
+        viewer = baker.make(User)
+        content_type = ContentType.objects.get_for_model(Item)
+        view_permission = Permission.objects.get(
+            codename="view_item", content_type=content_type
+        )
+        viewer.user_permissions.add(view_permission)
+        self.client.force_login(viewer)
+
+        response = self.client.get(self.url)
+
+        self.assertContains(response, related_item.name, count=1)
 
 
 class TestItemUpdateView(TestCase):
