@@ -31,11 +31,19 @@ class Collection(models.Model):
     related = models.ManyToManyField(
         "self",
         through="CollectionRelation",
+        through_fields=("left", "right"),
         verbose_name=_("related collections"),
         blank=True,
         help_text=_(
             "Collections that are relevant to items this collection. For example, a collection of actors is relevant to items within a collection of movies."
         ),
+    )
+    reverse_related = models.ManyToManyField(
+        "self",
+        through="CollectionRelation",
+        through_fields=("right", "left"),
+        verbose_name=_("reverse related collections"),
+        blank=True,
     )
 
     NAME_LENGTH = 100

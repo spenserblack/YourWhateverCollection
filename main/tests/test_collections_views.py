@@ -370,10 +370,25 @@ class TestCollectionDetailView(TestCase):
             url=private_unowned.get_absolute_url(),
             label=str(private_unowned),
         )
+        reverse_relation_needle = format_html(
+            needle_format_string, url=self.url, label=str(self.collection)
+        )
+
         response = self.client.get(self.url)
 
         with self.subTest("Users can see public related collections"):
             self.assertContains(response, public_needle, count=1, html=True)
+
+        with self.subTest("Users can see the reverse related collection"):
+            self.assertEqual(
+                self.collection.visibility,
+                Collection.VisibilityChoices.PUBLIC,
+                "Test fails a prerequisite",
+            )
+            reverse_response = self.client.get(public_related.get_absolute_url())
+            self.assertContains(
+                reverse_response, reverse_relation_needle, count=1, html=True
+            )
 
         with self.subTest("Users can see private related collections that they own"):
             self.assertContains(response, private_owned_needle, count=1, html=True)

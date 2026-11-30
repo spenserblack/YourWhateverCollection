@@ -34,7 +34,7 @@
     Related collections are collections where items maybe be related. For example, a collection
     of movies and a collection of actors could be related.
   </p>
-  {% if not related_collections %}
+  {% if not related_collections and not reverse_related_collections %}
     <p>There are curently no related collections for this collection.</p>
   {% else %}
     {% if perms.main.delete_collectionrelation or owns_collection %}
@@ -60,6 +60,20 @@
               </td>
             </tr>
           {% endfor %}
+          {% for reverse_related_collection in reverse_related_collections %}
+            <tr>
+              <th scope="row">
+                <a href="{{ reverse_related_collection.get_absolute_url }}">
+                  {{ reverse_related_collection }}
+                </a>
+              </th>
+              <td>
+                <a class="button danger" href="{% url 'main:collectionrelation-delete' reverse_related_collection.pk reverse_related_collection.slug collection.pk collection.slug %}?next={{ collection.get_absolute_url }}">
+                  Remove relation
+                </a>
+              </td>
+            </tr>
+          {% endfor %}
         </tbody>
       </table>
     {% else %}
@@ -68,6 +82,13 @@
           <li>
             <a href="{{ related_collection.get_absolute_url }}">
               {{ related_collection }}
+            </a>
+          </li>
+        {% endfor %}
+        {% for reverse_related_collection in reverse_related_collections %}
+          <li>
+            <a href="{{ reverse_related_collection.get_absolute_url }}">
+              {{ reverse_related_collection }}
             </a>
           </li>
         {% endfor %}

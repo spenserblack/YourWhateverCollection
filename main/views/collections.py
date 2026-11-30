@@ -118,6 +118,24 @@ class CollectionDetailView(_ViewCollectionMixin, DetailView):
             )
         return related
 
+    def get_reverse_related_collections(self, collection: CollectionModel):
+        user = self.request.user
+
+        if any(user.has_perm(perm) for perm in self._related_collection_perms):
+            return collection.reverse_related.all()
+
+        related = collection.reverse_related.filter(
+            visibility=CollectionModel.VisibilityChoices.PUBLIC
+        )
+        if user.is_authenticated:
+            related |= (
+                collection.reverse_related.filter(
+                    visibility=CollectionModel.VisibilityChoices.PRIVATE
+                )
+                & user.collections.all()
+            )
+        return related
+
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
         user = self.request.user
@@ -127,6 +145,9 @@ class CollectionDetailView(_ViewCollectionMixin, DetailView):
                 and self.object in user.collections.all(),
                 "items": self.get_items(self.object),
                 "related_collections": self.get_related_collections(self.object),
+                "reverse_related_collections": self.get_reverse_related_collections(
+                    self.object
+                ),
             }
         )
         return context
