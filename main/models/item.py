@@ -54,7 +54,7 @@ class Item(models.Model):
         max_length=max(len(value) for value in VisibilityChoices.values),
         choices=VisibilityChoices.choices,
         help_text=_(
-            "Who can see the collection. Hint: it's a good idea to set a work-in-progress to private."
+            "Who can see the item. Hint: it's a good idea to set a work-in-progress to private."
         ),
     )
 
