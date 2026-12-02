@@ -2,6 +2,9 @@
   "name": "Python",
   "image": "mcr.microsoft.com/devcontainers/python:3",
   "features": {
+    // NOTE This project is hosted on GitHub, so we include the GitHub CLI for
+    //      convenient interaction in dev containers.
+    "ghcr.io/devcontainers/features/github-cli:1": {},
     "ghcr.io/devcontainers/features/node:2": {}
   },
   "customizations": {
