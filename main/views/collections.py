@@ -90,15 +90,13 @@ class CollectionDetailView(_ViewCollectionMixin, DetailView):
 
     def get_items(self, collection: CollectionModel):
         user = self.request.user
-        # TODO: Either use same ownership strategy as collections, or make sure to
-        #       document that collection owners can see private items. Or should the
-        #       visibility field just be completely removed from items, relying on
-        #       collection visibility?
-        #
-        #       Overall, the TODO is to just figure out *what* to do.
-        if collection.is_owned_by(user) or user.has_perm("main.view_item"):
-            return collection.items.all()
-        return collection.items.filter(visibility=ItemModel.VisibilityChoices.PUBLIC)
+        base_qs = collection.items.all()
+        if user.has_perm("main.view_item"):
+            return base_qs
+        items = base_qs.filter(visibility=ItemModel.VisibilityChoices.PUBLIC)
+        if user.is_authenticated:
+            items |= base_qs & user.items.all()
+        return items
 
     def get_related_collections(self, collection: CollectionModel):
         user = self.request.user

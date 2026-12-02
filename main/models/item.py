@@ -1,5 +1,6 @@
 __all__ = ("Item",)
 
+from django.contrib.auth.models import AbstractUser
 from django.db import models
 from django.urls import reverse
 from django.utils.translation import gettext_lazy as _
@@ -30,6 +31,13 @@ class Item(models.Model):
     NAME_LENGTH = 100
     name = models.CharField(_("name"), max_length=NAME_LENGTH, unique=True)
     slug = models.SlugField(_("slug"), max_length=NAME_LENGTH, unique=True)
+
+    owners = models.ManyToManyField(
+        User, verbose_name=_("owners"), related_name="items"
+    )
+
+    def is_owned_by(self, user: AbstractUser):
+        return isinstance(user, User) and user in self.owners.all()
 
     created_at = models.DateTimeField(_("created at"), auto_now_add=True)
     created_by = models.ForeignKey(

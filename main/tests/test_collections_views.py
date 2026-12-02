@@ -221,6 +221,7 @@ class TestCollectionDetailView(TestCase):
         self.collection.save()
         standard_user = baker.make(User, username="standard_user")
         owner = baker.make(User, username="owner")
+        item_owner = baker.make(User, username="item_owner")
         self.collection.owners.add(owner)
         item_viewer = baker.make(User, username="item_viewer")
         item_content_type = ContentType.objects.get_for_model(Item)
@@ -243,6 +244,7 @@ class TestCollectionDetailView(TestCase):
             name="Private",
             slug="private",
         )
+        private_item.owners.add(item_owner)
 
         ITEM_LINK_FORMAT = '<li><a href="{url}">{label}</a></li>'
         PUBLIC_ITEM_NEEDLE = format_html(
@@ -257,12 +259,15 @@ class TestCollectionDetailView(TestCase):
         positive_tests = [
             (standard_user, PUBLIC_ITEM_NEEDLE),
             (owner, PUBLIC_ITEM_NEEDLE),
-            (owner, PRIVATE_ITEM_NEEDLE),
+            (item_owner, PRIVATE_ITEM_NEEDLE),
             (item_viewer, PUBLIC_ITEM_NEEDLE),
             (item_viewer, PRIVATE_ITEM_NEEDLE),
         ]
 
-        negative_tests = [(standard_user, PRIVATE_ITEM_NEEDLE)]
+        negative_tests = [
+            (standard_user, PRIVATE_ITEM_NEEDLE),
+            (owner, PRIVATE_ITEM_NEEDLE),
+        ]
 
         for user, needle in positive_tests:
             with self.subTest("User can view the item", user=user):

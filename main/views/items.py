@@ -112,16 +112,19 @@ class ItemCreateView(UserPassesTestMixin, _ItemFormView):
 
     @override
     def forms_valid(self, main_form: ItemForm, stat_forms: Iterable[ModelForm]):
+        user = self.request.user
         main_form.instance.collection = self.collection
         main_form.instance.slug = slugify(main_form.instance.name)
-        main_form.instance.created_by = self.request.user
-        main_form.instance.last_updated_by = self.request.user
+        main_form.instance.created_by = user
+        main_form.instance.last_updated_by = user
         item = main_form.save()
         for form in stat_forms:
             form.instance.item = item
             form.save()
+        response = redirect(item)
+        main_form.instance.owners.add(user)
         messages.success(self.request, self.get_success_message(item))
-        return redirect(item)
+        return response
 
 
 class ItemDetailView(UserPassesTestMixin, DetailView):
@@ -162,14 +165,8 @@ class ItemDetailView(UserPassesTestMixin, DetailView):
         if user.has_perm("main.view_item"):
             return base_qs
         qs = base_qs.filter(visibility=ItemModel.VisibilityChoices.PUBLIC)
-        # TODO: Either use same ownership strategy as collections, or make sure to
-        #       document that collection owners can see private items. Or should the
-        #       visibility field just be completely removed from items, relying on
-        #       collection visibility?
-        #
-        #       Overall, the TODO is to just figure out *what* to do.
         if user.is_authenticated:
-            qs |= base_qs.filter(collection__owners__pk=user.pk)
+            qs |= base_qs.filter(owners__pk=user.pk)
         return qs.select_related("collection").prefetch_related(
             "collection__stat_definitions",
             "stats",
@@ -212,7 +209,7 @@ class ItemDetailView(UserPassesTestMixin, DetailView):
         ]
 
     def _get_relations_for_collection(self, related_collection: CollectionModel):
-        # TODO: Limit based on permissions.
+        # TODO: Limit based on visibility and ownership.
         return related_collection.items.all() & self.object.related.all()
 
 

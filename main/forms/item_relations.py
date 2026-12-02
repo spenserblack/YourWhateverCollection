@@ -11,7 +11,7 @@ _OWNED_ITEM_CHOICE_ERROR_MESSAGES = {
 
 
 def _item_choice_factory(user: User, collection: Collection):
-    # TODO: Same question about item and collection ownership seen in other TODOs.
+    # TODO: Limit based on *item* ownership and visibility.
     # NOTE: Right now, users with these permissions can see private items.
     if collection.is_owned_by(user) or user.has_perm("main.add_itemrelation"):
         queryset = collection.items.all()

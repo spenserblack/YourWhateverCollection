@@ -18,6 +18,7 @@ from ..models import Item as ItemModel
 from ..models import ItemRelation as ItemRelationModel
 
 
+# TODO: Update permissions to use item ownership
 class ItemRelationCreateView(UserPassesTestMixin, SuccessMessageMixin, CreateView):
     model = ItemRelationModel
 

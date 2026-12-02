@@ -117,6 +117,9 @@ class TestItemCreateView(TestCase):
         with self.subTest("The item's slug is set"):
             self.assertEqual(item.slug, "dr-acula")
 
+        with self.subTest("The creator is set as an owner"):
+            self.assertIn(creator, item.owners.all())
+
         with self.subTest("A stat for the description was created"):
             self.assertTrue(
                 StatSmallText.objects.filter(
@@ -152,6 +155,7 @@ class TestItemDetailView(TestCase):
         standard_user = baker.make(User)
         owner = baker.make(User)
         self.item.collection.owners.add(owner)
+        self.item.owners.add(owner)
         viewer = baker.make(User)
         content_type = ContentType.objects.get_for_model(Item)
         view_permission = Permission.objects.get(
