@@ -63,19 +63,20 @@ class TestCollectionRelationCreateView(TestCase):
         editor.user_permissions.add(
             view_collection_permission, add_collection_relation_permission
         )
-        actors = baker.make(Collection, name="Actors", slug="actors")
+        related_collection = baker.make(Collection, name="Actors", slug="actors")
         self.client.force_login(editor)
         data = {
-            "related_collection": actors.pk,
+            "related_collection": related_collection.pk,
             "relationship_name": "Acted in",
             "reverse_relationship_name": "",
+            "create_reverse": False,
         }
         response = self.client.post(self.url, data)
 
         collection_relation = CollectionRelation.objects.get()
 
         self.assertEqual(collection_relation.collection, self.collection)
-        self.assertEqual(collection_relation.related_collection, actors)
+        self.assertEqual(collection_relation.related_collection, related_collection)
         self.assertEqual(
             collection_relation.relationship_name, data["relationship_name"]
         )
@@ -84,6 +85,80 @@ class TestCollectionRelationCreateView(TestCase):
             self.assertRedirects(
                 response, collection_relation.collection.get_absolute_url()
             )
+
+        with self.subTest("A reverse relation was not created"):
+            self.assertFalse(
+                CollectionRelation.objects.filter(
+                    collection=related_collection, related_collection=self.collection
+                ).exists()
+            )
+
+    def test_post_with_reverse_relation(self):
+        adder = baker.make(User, username="staff")
+        collection_content_type = ContentType.objects.get_for_model(Collection)
+        collection_relation_content_type = ContentType.objects.get_for_model(
+            CollectionRelation
+        )
+        view_collection_permission = Permission.objects.get(
+            codename="view_collection", content_type=collection_content_type
+        )
+        add_collection_relation_permission = Permission.objects.get(
+            codename="add_collectionrelation",
+            content_type=collection_relation_content_type,
+        )
+        adder.user_permissions.add(
+            view_collection_permission, add_collection_relation_permission
+        )
+        related_collection = baker.make(Collection, name="Actors", slug="actors")
+        self.client.force_login(adder)
+        data = {
+            "related_collection": related_collection.pk,
+            "relationship_name": "Acted in",
+            "reverse_relationship_name": "",
+            "create_reverse": True,
+        }
+        self.client.post(self.url, data)
+
+        reverse_relations = CollectionRelation.objects.filter(
+            collection=related_collection, related_collection=self.collection
+        )
+        self.assertEqual(len(reverse_relations), 1)
+
+        reverse_relation = reverse_relations.get()
+        self.assertEqual(
+            reverse_relation.relationship_name, data["reverse_relationship_name"]
+        )
+        self.assertEqual(
+            reverse_relation.reverse_relationship_name, data["relationship_name"]
+        )
+
+    def test_post_with_reverse_relation_but_no_permission(self):
+        related_collection = baker.make(
+            Collection,
+            name="Actors",
+            slug="actors",
+            visibility=Collection.VisibilityChoices.PUBLIC,
+        )
+        self.client.force_login(self.owner)
+        data = {
+            "related_collection": related_collection.pk,
+            "relationship_name": "Acted in",
+            "reverse_relationship_name": "",
+            "create_reverse": True,
+        }
+        response = self.client.post(self.url, data)
+
+        self.assertFalse(
+            CollectionRelation.objects.filter(
+                collection=related_collection, related_collection=self.collection
+            ).exists()
+        )
+
+        self.assertContains(
+            response,
+            "You can only create a reverse relationship if you own the related collection.",
+            count=1,
+        )
 
 
 class TestCollectionRelationDeleteView(TestCase):
