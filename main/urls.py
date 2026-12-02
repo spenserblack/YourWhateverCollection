@@ -57,17 +57,12 @@ urlpatterns = (
         name="item-delete",
     ),
     path(
-        "collections/new-relation/",
-        views.CollectionRelationCreateView.as_view(),
-        name="collectionrelation-create",
-    ),
-    path(
         "collections/<int:collection__pk>-<slug:collection__slug>/new-relation/",
         views.CollectionRelationCreateView.as_view(),
         name="collectionrelation-create",
     ),
     path(
-        "collections/<int:left__pk>-<slug:left__slug>/relation-to/<int:right__pk>-<slug:right__slug>/confirm-delete/",
+        "collections/<int:collection__pk>-<slug:collection__slug>/relation-to/<int:related_collection__pk>-<slug:related_collection__slug>/confirm-delete/",
         views.CollectionRelationDeleteView.as_view(),
         name="collectionrelation-delete",
     ),

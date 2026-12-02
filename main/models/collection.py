@@ -31,7 +31,7 @@ class Collection(models.Model):
     related = models.ManyToManyField(
         "self",
         through="CollectionRelation",
-        through_fields=("left", "right"),
+        through_fields=("collection", "related_collection"),
         verbose_name=_("related collections"),
         blank=True,
         help_text=_(
@@ -41,7 +41,7 @@ class Collection(models.Model):
     reverse_related = models.ManyToManyField(
         "self",
         through="CollectionRelation",
-        through_fields=("right", "left"),
+        through_fields=("related_collection", "collection"),
         verbose_name=_("reverse related collections"),
         blank=True,
     )

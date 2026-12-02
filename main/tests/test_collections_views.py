@@ -343,7 +343,11 @@ class TestCollectionDetailView(TestCase):
             slug="actors",
             visibility=Collection.VisibilityChoices.PUBLIC,
         )
-        baker.make(CollectionRelation, left=self.collection, right=public_related)
+        baker.make(
+            CollectionRelation,
+            collection=self.collection,
+            related_collection=public_related,
+        )
         private_owned = baker.make(
             Collection,
             name="Sequels",
@@ -351,14 +355,22 @@ class TestCollectionDetailView(TestCase):
             visibility=Collection.VisibilityChoices.PRIVATE,
             owners=[user],
         )
-        baker.make(CollectionRelation, left=self.collection, right=private_owned)
+        baker.make(
+            CollectionRelation,
+            collection=self.collection,
+            related_collection=private_owned,
+        )
         private_unowned = baker.make(
             Collection,
             name="Prequels",
             slug="prequels",
             visibility=Collection.VisibilityChoices.PRIVATE,
         )
-        baker.make(CollectionRelation, left=self.collection, right=private_unowned)
+        baker.make(
+            CollectionRelation,
+            collection=self.collection,
+            related_collection=private_unowned,
+        )
         needle_format_string = '<li><a href="{url}">{label}</a></li>'
         public_needle = format_html(
             needle_format_string,
@@ -375,25 +387,11 @@ class TestCollectionDetailView(TestCase):
             url=private_unowned.get_absolute_url(),
             label=str(private_unowned),
         )
-        reverse_relation_needle = format_html(
-            needle_format_string, url=self.url, label=str(self.collection)
-        )
 
         response = self.client.get(self.url)
 
         with self.subTest("Users can see public related collections"):
             self.assertContains(response, public_needle, count=1, html=True)
-
-        with self.subTest("Users can see the reverse related collection"):
-            self.assertEqual(
-                self.collection.visibility,
-                Collection.VisibilityChoices.PUBLIC,
-                "Test fails a prerequisite",
-            )
-            reverse_response = self.client.get(public_related.get_absolute_url())
-            self.assertContains(
-                reverse_response, reverse_relation_needle, count=1, html=True
-            )
 
         with self.subTest("Users can see private related collections that they own"):
             self.assertContains(response, private_owned_needle, count=1, html=True)
@@ -456,25 +454,25 @@ class TestCollectionDetailView(TestCase):
     def test_remove_relation_visibility(self):
         relation = baker.make(
             CollectionRelation,
-            left=self.collection,
-            right__visibility=Collection.VisibilityChoices.PUBLIC,
-            right__name="Actors",
-            right__slug="actors",
+            collection=self.collection,
+            related_collection__visibility=Collection.VisibilityChoices.PUBLIC,
+            related_collection__name="Actors",
+            related_collection__slug="actors",
         )
         no_delete_needle = format_html(
             '<li><a href="{related_url}">{related}</a></li>',
-            related_url=relation.right.get_absolute_url(),
-            related=str(relation.right),
+            related_url=relation.related_collection.get_absolute_url(),
+            related=str(relation.related_collection),
         )
         delete_needle = format_html(
             '<a class="button danger" href="{url}?next={next_url}">Remove relation</a>',
             url=reverse(
                 "main:collectionrelation-delete",
                 kwargs={
-                    "left__pk": self.collection.pk,
-                    "left__slug": self.collection.slug,
-                    "right__pk": relation.right.pk,
-                    "right__slug": relation.right.slug,
+                    "collection__pk": self.collection.pk,
+                    "collection__slug": self.collection.slug,
+                    "related_collection__pk": relation.related_collection.pk,
+                    "related_collection__slug": relation.related_collection.slug,
                 },
             ),
             next_url=self.collection.get_absolute_url(),

@@ -19,6 +19,9 @@ def _collection_choice_factory(user: User):
         queryset = user.collections.all()
     else:
         queryset = Collection.objects.none()
+    queryset |= Collection.objects.filter(
+        visibility=Collection.VisibilityChoices.PUBLIC
+    )
     return forms.ModelChoiceField(
         queryset, error_messages=_OWNED_COLLECTION_CHOICE_ERROR_MESSAGES
     )
@@ -26,18 +29,14 @@ def _collection_choice_factory(user: User):
 
 def collection_relation_form_factory(user: User):
     class CollectionRelationForm(forms.ModelForm):
-        left = _collection_choice_factory(user)
-        right = _collection_choice_factory(user)
+        related_collection = _collection_choice_factory(user)
 
         class Meta:
             model = CollectionRelation
-            fields = ("left", "right", "left_name", "right_name")
+            fields = (
+                "related_collection",
+                "relationship_name",
+                "reverse_relationship_name",
+            )
 
     return CollectionRelationForm
-
-
-class CollectionRelationConfirmDelete(forms.Form):
-    next = forms.CharField(required=False, widget=forms.HiddenInput)
-
-    def redirect_url(self) -> str | None:
-        return self.cleaned_data.get("next")

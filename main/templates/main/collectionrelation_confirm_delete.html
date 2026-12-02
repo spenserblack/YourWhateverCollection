@@ -1,6 +1,6 @@
 {% extends "main/base.html" %}
 {% block main %}
-  <h2>Remove relation between {{ left }} and {{ right }}?</h2>
+  <h2>Remove relation between {{ collection }} and {{ related_collection }}?</h2>
   <form method="POST">
     {% csrf_token %}
     {{ form }}

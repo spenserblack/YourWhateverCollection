@@ -373,7 +373,9 @@ class TestItemDetailView(TestCase):
             visibility=Item.VisibilityChoices.PUBLIC,
         )
         baker.make(
-            CollectionRelation, left=self.item.collection, right=related_item.collection
+            CollectionRelation,
+            collection=self.item.collection,
+            related_collection=related_item.collection,
         )
         baker.make(ItemRelation, left=self.item, right=related_item)
 

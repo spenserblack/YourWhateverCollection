@@ -13,27 +13,27 @@ class CollectionRelation(models.Model):
 
     NAME_LENGTH = 64
 
-    left = models.ForeignKey(
+    collection = models.ForeignKey(
         Collection,
         on_delete=models.CASCADE,
-        verbose_name=_("left"),
+        verbose_name=_("collection"),
         related_name="+",
     )
-    right = models.ForeignKey(
+    related_collection = models.ForeignKey(
         Collection,
         on_delete=models.CASCADE,
-        verbose_name=_("right"),
+        verbose_name=_("related collection"),
         related_name="+",
     )
 
-    left_name = models.CharField(
-        _("left name"),
+    relationship_name = models.CharField(
+        _("relationship name"),
         max_length=NAME_LENGTH,
         blank=True,
         help_text=_("Optional name for the left side of the relationship."),
     )
-    right_name = models.CharField(
-        _("right name"),
+    reverse_relationship_name = models.CharField(
+        _("reverse relationship name"),
         max_length=NAME_LENGTH,
         blank=True,
         help_text=_("Optional name for the right side of the relationship."),
@@ -44,15 +44,19 @@ class CollectionRelation(models.Model):
         return name or collection.name
 
     def get_left_name(self):
-        return self._name_or_default(self.left_name, self.left)
+        return self._name_or_default(self.relationship_name, self.collection)
 
     def get_right_name(self):
-        return self._name_or_default(self.right_name, self.right)
+        return self._name_or_default(
+            self.reverse_relationship_name, self.related_collection
+        )
 
     def __str__(self):
-        return f"{self.left.name} to {self.right.name}"
+        return f"{self.collection.name} to {self.related_collection.name}"
 
     class Meta:
         constraints = (
-            models.UniqueConstraint(fields=("left", "right"), name="%(class)s_unique"),
+            models.UniqueConstraint(
+                fields=("collection", "related_collection"), name="%(class)s_unique"
+            ),
         )
