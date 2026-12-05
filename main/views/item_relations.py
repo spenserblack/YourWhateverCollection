@@ -64,7 +64,10 @@ class ItemRelationCreateView(UserPassesTestMixin, SuccessMessageMixin, CreateVie
     @override
     def form_valid(self, form):
         form.instance.item = self.item
-        return super().form_valid(form)
+        response = super().form_valid(form)
+        if form.should_save_reverse():
+            form.save_reverse()
+        return response
 
     @override
     def get_success_url(self):

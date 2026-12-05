@@ -17,10 +17,18 @@ class TestItemRelationCreateView(TestCase):
         self.related_collection = baker.make(Collection, name="Actors", slug="actors")
         self.collection.related.add(self.related_collection)
         self.item = baker.make(
-            Item, collection=self.collection, name="Dr. Acula", slug="dr-acula"
+            Item,
+            collection=self.collection,
+            name="Dr. Acula",
+            slug="dr-acula",
+            visibility=Item.VisibilityChoices.PUBLIC,
         )
         self.related_item = baker.make(
-            Item, collection=self.related_collection, name="Vlad", slug="vlad"
+            Item,
+            collection=self.related_collection,
+            name="Vlad",
+            slug="vlad",
+            visibility=Item.VisibilityChoices.PUBLIC,
         )
 
         self.url = reverse(
@@ -111,6 +119,63 @@ class TestItemRelationCreateView(TestCase):
 
         with self.subTest("It redirects to the left item's homepage"):
             self.assertRedirects(response, self.item.get_absolute_url())
+
+    def test_post_with_reverse_relation(self):
+        owner = baker.make(User)
+        self.item.collection.owners.add(owner)
+        self.item.owners.add(owner)
+        self.related_item.collection.owners.add(owner)
+        self.related_item.owners.add(owner)
+
+        self.client.force_login(owner)
+
+        data = {
+            "related_item": self.related_item.pk,
+            "relationship_name": "Starring",
+            "reverse_relationship_name": "Starred in",
+            "create_reverse": True,
+        }
+        self.client.post(self.url, data)
+
+        reverse_relations = ItemRelation.objects.filter(
+            item=self.related_item, related_item=self.item
+        )
+        self.assertEqual(len(reverse_relations), 1)
+
+        reverse_relation = reverse_relations.get()
+        self.assertEqual(
+            reverse_relation.relationship_name, data["reverse_relationship_name"]
+        )
+        self.assertEqual(
+            reverse_relation.reverse_relationship_name, data["relationship_name"]
+        )
+
+    def test_post_with_reverse_relation_but_no_permission(self):
+        owner = baker.make(User)
+        self.item.collection.owners.add(owner)
+        self.item.owners.add(owner)
+
+        self.client.force_login(owner)
+
+        data = {
+            "related_item": self.related_item.pk,
+            "relationship_name": "Starring",
+            "reverse_relationship_name": "Starred in",
+            "create_reverse": True,
+        }
+        response = self.client.post(self.url, data)
+
+        self.assertFalse(
+            ItemRelation.objects.filter(
+                item=self.related_item, related_item=self.item
+            ).exists()
+        )
+
+        self.assertContains(
+            response,
+            "You can only create a reverse relationship if you own the related item.",
+            count=1,
+        )
 
 
 class TestItemRelationDeleteView(TestCase):
