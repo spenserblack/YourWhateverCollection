@@ -1,43 +1,34 @@
-__all__ = ("item_relation_form_factory", "ItemRelationConfirmDelete")
+__all__ = ("item_relation_form_factory",)
 
 from django import forms
 from django.utils.translation import gettext_lazy as _
 
-from ..models import Collection, Item, ItemRelation, User
+from ..models import Item, ItemRelation, User
 
 _OWNED_ITEM_CHOICE_ERROR_MESSAGES = {
     "invalid_choice": _("Choose an item that you have access to.")
 }
 
 
-def _item_choice_factory(user: User, collection: Collection):
-    # TODO: Limit based on *item* ownership and visibility.
-    # NOTE: Right now, users with these permissions can see private items.
-    if collection.is_owned_by(user) or user.has_perm("main.add_itemrelation"):
-        queryset = collection.items.all()
+def _item_choice_factory(user: User):
+    if user.has_perm("main.add_itemrelation"):
+        queryset = Item.objects.all()
+    elif user.is_authenticated:
+        queryset = user.items.all()
     else:
         queryset = Item.objects.none()
+    queryset |= Item.objects.filter(visibility=Item.VisibilityChoices.PUBLIC)
     return forms.ModelChoiceField(
         queryset, error_messages=_OWNED_ITEM_CHOICE_ERROR_MESSAGES
     )
 
 
-def item_relation_form_factory(
-    user: User, left_collection: Collection, right_collection: Collection
-):
+def item_relation_form_factory(user: User):
     class ItemRelationForm(forms.ModelForm):
-        left = _item_choice_factory(user, left_collection)
-        right = _item_choice_factory(user, right_collection)
+        related_item = _item_choice_factory(user)
 
         class Meta:
             model = ItemRelation
-            fields = ("left", "right", "label")
+            fields = ("related_item", "relationship_name", "reverse_relationship_name")
 
     return ItemRelationForm
-
-
-class ItemRelationConfirmDelete(forms.Form):
-    next = forms.CharField(required=False, widget=forms.HiddenInput)
-
-    def redirect_url(self) -> str | None:
-        return self.cleaned_data.get("next")

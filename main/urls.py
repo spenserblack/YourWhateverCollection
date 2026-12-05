@@ -72,7 +72,7 @@ urlpatterns = (
         name="itemrelation-create",
     ),
     path(
-        "items/<int:left__pk>-<slug:left__slug>/relation-to/<int:right__pk>-<slug:right__slug>/confirm-delete/",
+        "items/<int:item__pk>-<slug:item__slug>/relation-to/<int:related_item__pk>-<slug:related_item__slug>/confirm-delete/",
         views.ItemRelationDeleteView.as_view(),
         name="itemrelation-delete",
     ),

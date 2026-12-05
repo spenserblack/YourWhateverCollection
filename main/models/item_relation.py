@@ -13,27 +13,33 @@ class ItemRelation(models.Model):
 
     NAME_LENGTH = 64
 
-    left = models.ForeignKey(
+    item = models.ForeignKey(
         Item,
         on_delete=models.CASCADE,
-        verbose_name=_("left"),
+        verbose_name=_("item"),
         related_name="relations",
         related_query_name="relation",
     )
-    right = models.ForeignKey(
+    related_item = models.ForeignKey(
         Item,
         on_delete=models.CASCADE,
-        verbose_name=_("right"),
+        verbose_name=_("related item"),
         related_name="+",
     )
 
     # NOTE: For example, the relation between an actor and a movie might be "supporting actor".
-    label = models.CharField(
-        _("relation label"),
-        max_length=48,
+    relationship_name = models.CharField(
+        _("relationship name"),
+        max_length=NAME_LENGTH,
         blank=True,
         help_text=_("Optional label for this relationship."),
     )
+    reverse_relationship_name = models.CharField(
+        _("reverse relationship name"),
+        max_length=NAME_LENGTH,
+        blank=True,
+        help_text=_("Optional name for the right side of the relationship."),
+    )
 
     def __str__(self):
-        return self.label or f"{self.left.name}:{self.right.name}"
+        return self.relationship_name or f"{self.item.name}:{self.related_item.name}"

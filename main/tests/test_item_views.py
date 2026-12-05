@@ -377,7 +377,7 @@ class TestItemDetailView(TestCase):
             collection=self.item.collection,
             related_collection=related_item.collection,
         )
-        baker.make(ItemRelation, left=self.item, right=related_item)
+        baker.make(ItemRelation, item=self.item, related_item=related_item)
 
         viewer = baker.make(User)
         content_type = ContentType.objects.get_for_model(Item)

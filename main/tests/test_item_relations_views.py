@@ -3,7 +3,6 @@ from django.contrib.auth.models import Permission
 from django.contrib.contenttypes.models import ContentType
 from django.test import TestCase
 from django.urls import reverse
-from django.utils.html import format_html
 from model_bakery import baker
 
 from ..models import Collection, Item, ItemRelation, User
@@ -45,13 +44,17 @@ class TestItemRelationCreateView(TestCase):
 
     def test_permissions(self):
         standard_user = baker.make(User, username="standard_user")
-        left_owner = baker.make(User, username="left_owner")
-        self.collection.owners.add(left_owner)
-        right_owner = baker.make(User, username="right_owner")
-        self.related_collection.owners.add(right_owner)
+        item_owner = baker.make(User, username="item_owner")
+        self.item.collection.owners.add(item_owner)
+        self.item.owners.add(item_owner)
+        related_item_owner = baker.make(User, username="related_item_owner")
+        self.related_item.collection.owners.add(related_item_owner)
+        self.related_item.owners.add(related_item_owner)
         both_owner = baker.make(User, username="both_owner")
-        self.collection.owners.add(both_owner)
-        self.related_collection.owners.add(both_owner)
+        self.item.owners.add(both_owner)
+        self.related_item.owners.add(both_owner)
+        self.item.collection.owners.add(both_owner)
+        self.related_item.collection.owners.add(both_owner)
 
         creator = baker.make(User, username="creator")
         content_type = ContentType.objects.get_for_model(ItemRelation)
@@ -62,8 +65,8 @@ class TestItemRelationCreateView(TestCase):
 
         tests = [
             (standard_user, 403),
-            (left_owner, 403),
-            (right_owner, 403),
+            (item_owner, 200),
+            (related_item_owner, 403),
             (both_owner, 200),
             (creator, 200),
         ]
@@ -90,18 +93,21 @@ class TestItemRelationCreateView(TestCase):
         self.client.force_login(creator)
 
         data = {
-            "left": self.item.pk,
-            "right": self.related_item.pk,
-            "label": "Star",
+            "related_item": self.related_item.pk,
+            "relationship_name": "Starring",
+            "reverse_relationship_name": "Starred in",
         }
 
         response = self.client.post(self.url, data)
 
         item_relation = ItemRelation.objects.get()
 
-        self.assertEqual(item_relation.left, self.item)
-        self.assertEqual(item_relation.right, self.related_item)
-        self.assertEqual(item_relation.label, data["label"])
+        self.assertEqual(item_relation.item, self.item)
+        self.assertEqual(item_relation.related_item, self.related_item)
+        self.assertEqual(item_relation.relationship_name, data["relationship_name"])
+        self.assertEqual(
+            item_relation.reverse_relationship_name, data["reverse_relationship_name"]
+        )
 
         with self.subTest("It redirects to the left item's homepage"):
             self.assertRedirects(response, self.item.get_absolute_url())
@@ -114,48 +120,40 @@ class TestItemRelationDeleteView(TestCase):
         super().setUp()
         self.item_relation = baker.make(
             ItemRelation,
-            left__collection__name="Movies",
-            left__collection__slug="movies",
-            left__collection__visibility=Collection.VisibilityChoices.PUBLIC,
-            left__name="Dr. Acula",
-            left__slug="dr-acula",
-            left__visibility=Item.VisibilityChoices.PUBLIC,
-            right__collection__name="Actors",
-            right__collection__slug="actors",
-            right__collection__visibility=Collection.VisibilityChoices.PUBLIC,
-            right__name="Vlad",
-            right__slug="vlad",
-            right__visibility=Item.VisibilityChoices.PUBLIC,
+            item__collection__name="Movies",
+            item__collection__slug="movies",
+            item__collection__visibility=Collection.VisibilityChoices.PUBLIC,
+            item__name="Dr. Acula",
+            item__slug="dr-acula",
+            item__visibility=Item.VisibilityChoices.PUBLIC,
+            related_item__collection__name="Actors",
+            related_item__collection__slug="actors",
+            related_item__collection__visibility=Collection.VisibilityChoices.PUBLIC,
+            related_item__name="Vlad",
+            related_item__slug="vlad",
+            related_item__visibility=Item.VisibilityChoices.PUBLIC,
         )
         self.url = reverse(
             self.viewname,
             kwargs={
-                "left__pk": self.item_relation.left.pk,
-                "left__slug": self.item_relation.left.slug,
-                "right__pk": self.item_relation.right.pk,
-                "right__slug": self.item_relation.right.slug,
+                "item__pk": self.item_relation.item.pk,
+                "item__slug": self.item_relation.item.slug,
+                "related_item__pk": self.item_relation.related_item.pk,
+                "related_item__slug": self.item_relation.related_item.slug,
             },
         )
         self.deleter = baker.make(User, username="deleter")
+        item_content_type = ContentType.objects.get_for_model(Item)
+        item_view_permission = Permission.objects.get(
+            codename="view_item",
+            content_type=item_content_type,
+        )
         content_type = ContentType.objects.get_for_model(ItemRelation)
         delete_permission = Permission.objects.get(
             codename="delete_itemrelation",
             content_type=content_type,
         )
-        self.deleter.user_permissions.add(delete_permission)
-
-    def test_next_url(self):
-        """
-        If set in the GET param, next is a hidden input.
-        """
-        self.client.force_login(self.deleter)
-        next_url = self.item_relation.left.get_absolute_url()
-        needle = format_html(
-            '<input type="hidden" name="next" value="{next}" id="id_next">',
-            next=next_url,
-        )
-        response = self.client.get(self.url, {"next": next_url})
-        self.assertContains(response, needle, count=1, html=True)
+        self.deleter.user_permissions.add(item_view_permission, delete_permission)
 
     def test_permissions(self):
         with self.subTest("Unauthenticated users are sent to the login page"):
@@ -163,19 +161,23 @@ class TestItemRelationDeleteView(TestCase):
             self.assertRedirects(response, f"{settings.LOGIN_URL}?next={self.url}")
 
         standard_user = baker.make(User)
-        left_owner = baker.make(User)
-        right_owner = baker.make(User)
+        item_owner = baker.make(User)
+        related_item_owner = baker.make(User)
         both_owner = baker.make(User)
-        self.item_relation.left.collection.owners.add(left_owner)
-        self.item_relation.right.collection.owners.add(right_owner)
-        self.item_relation.left.collection.owners.add(both_owner)
-        self.item_relation.right.collection.owners.add(both_owner)
+        self.item_relation.item.collection.owners.add(item_owner)
+        self.item_relation.item.owners.add(item_owner)
+        self.item_relation.related_item.collection.owners.add(related_item_owner)
+        self.item_relation.related_item.owners.add(related_item_owner)
+        self.item_relation.item.collection.owners.add(both_owner)
+        self.item_relation.related_item.collection.owners.add(both_owner)
+        self.item_relation.item.owners.add(both_owner)
+        self.item_relation.related_item.owners.add(both_owner)
 
         tests = [
             ("Users without permission cannot access", standard_user, 403),
-            ("Owners of only the left relation cannot access", left_owner, 403),
-            ("Owners of the right relation cannot access", right_owner, 403),
-            ("Owners of both the left and right relations can access", both_owner, 200),
+            ("Owners of the item cannot access", item_owner, 200),
+            ("Owners of the related item cannot access", related_item_owner, 403),
+            ("Owners of both items can access", both_owner, 200),
             (
                 "Users with the main.delete_collectionrelation permission can access",
                 self.deleter,
@@ -198,14 +200,5 @@ class TestItemRelationDeleteView(TestCase):
         response = self.client.post(self.url)
         self.assertFalse(ItemRelation.objects.filter(pk=self.item_relation.pk).exists())
 
-        with self.subTest("It redirects to the left item by default"):
-            self.assertRedirects(response, reverse("main:index"))
-
-    def test_post_with_next(self):
-        """
-        It redirects to the next URL.
-        """
-        next_url = self.item_relation.left.get_absolute_url()
-        self.client.force_login(self.deleter)
-        response = self.client.post(self.url, {"next": next_url})
-        self.assertRedirects(response, next_url)
+        with self.subTest("It redirects to the item by default"):
+            self.assertRedirects(response, self.item_relation.item.get_absolute_url())
