@@ -21,7 +21,7 @@ named collections and dynamically defined stats for collections' items.
    pip install -r requirements.txt -r requirements-dev.txt
    pre-commit install
    ```
-3. Copy [`.env.example`](./.env.example) to `.env` (or make a symbolic link)
+3. Copy [`.env.example`](./.env.example) to `.env`
 4. Make sure you are set up with a Node.js package manager. While [npm][npm]'s,
    [yarn][yarn]'s, and [pnpm][pnpm]'s lock files [are ignored](./.gitignore) to
    avoid _requiring_ one specific package manager, most development occurs using
