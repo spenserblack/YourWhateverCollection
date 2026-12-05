@@ -32,7 +32,7 @@ class ItemRelation(models.Model):
         _("relationship name"),
         max_length=NAME_LENGTH,
         blank=True,
-        help_text=_("Optional label for this relationship."),
+        help_text=_("Optional name for this relationship."),
     )
     reverse_relationship_name = models.CharField(
         _("reverse relationship name"),
