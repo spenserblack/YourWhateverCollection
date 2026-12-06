@@ -59,7 +59,7 @@ class ItemRelationCreateView(UserPassesTestMixin, SuccessMessageMixin, CreateVie
 
     @override
     def get_form_class(self):
-        return item_relation_form_factory(self.request.user)
+        return item_relation_form_factory(self.request.user, self.related_collection)
 
     @override
     def form_valid(self, form):

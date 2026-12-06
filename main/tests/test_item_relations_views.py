@@ -3,9 +3,10 @@ from django.contrib.auth.models import Permission
 from django.contrib.contenttypes.models import ContentType
 from django.test import TestCase
 from django.urls import reverse
+from django.utils.html import format_html
 from model_bakery import baker
 
-from ..models import Collection, Item, ItemRelation, User
+from ..models import Collection, CollectionRelation, Item, ItemRelation, User
 
 
 class TestItemRelationCreateView(TestCase):
@@ -84,6 +85,49 @@ class TestItemRelationCreateView(TestCase):
                 self.client.force_login(user)
                 response = self.client.get(self.url)
                 self.assertEqual(response.status_code, status_code)
+
+    def test_related_item_options(self):
+        OPTION_FORMAT = '<option value="{value}">{label}</option>'
+
+        item_owner = baker.make(User, username="item_owner")
+        self.item.collection.owners.add(item_owner)
+        self.item.owners.add(item_owner)
+
+        from_unrelated_collection = baker.make(
+            Item,
+            collection__visibility=Collection.VisibilityChoices.PUBLIC,
+            name="Unrelated",
+            slug="unrelated",
+            visibility=Item.VisibilityChoices.PUBLIC,
+        )
+        from_other_related_collection = baker.make(
+            Item,
+            collection__visibility=Collection.VisibilityChoices.PUBLIC,
+            name="Not Selected",
+            slug="not-selected",
+            visibility=Item.VisibilityChoices.PUBLIC,
+        )
+        baker.make(
+            CollectionRelation,
+            collection=self.item.collection,
+            related_collection=from_other_related_collection.collection,
+        )
+
+        positive_tests = [self.related_item]
+        negative_tests = [from_unrelated_collection, from_other_related_collection]
+
+        self.client.force_login(item_owner)
+        response = self.client.get(self.url)
+
+        for item in positive_tests:
+            with self.subTest("The option should be available", item=item):
+                needle = format_html(OPTION_FORMAT, value=item.pk, label=str(item))
+                self.assertContains(response, needle, html=True, count=1)
+
+        for item in negative_tests:
+            with self.subTest("The option should not be available", item=item):
+                needle = format_html(OPTION_FORMAT, value=item.pk, label=str(item))
+                self.assertNotContains(response, needle, html=True)
 
     def test_post(self):
         creator = baker.make(User, username="creator")

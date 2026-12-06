@@ -5,29 +5,30 @@ from django.core.exceptions import ValidationError
 from django.utils.translation import gettext
 from django.utils.translation import gettext_lazy as _
 
-from ..models import Item, ItemRelation, User
+from ..models import Collection, Item, ItemRelation, User
 
 _OWNED_ITEM_CHOICE_ERROR_MESSAGES = {
     "invalid_choice": _("Choose an item that you have access to.")
 }
 
 
-def _item_choice_factory(user: User):
+def _item_choice_factory(user: User, related_collection: Collection):
+    potential_related_items = related_collection.items.all()
     if user.has_perm("main.add_itemrelation"):
-        queryset = Item.objects.all()
+        queryset = potential_related_items
     elif user.is_authenticated:
-        queryset = user.items.all()
+        queryset = potential_related_items & user.items.all()
     else:
         queryset = Item.objects.none()
-    queryset |= Item.objects.filter(visibility=Item.VisibilityChoices.PUBLIC)
+    queryset |= potential_related_items.filter(visibility=Item.VisibilityChoices.PUBLIC)
     return forms.ModelChoiceField(
         queryset, error_messages=_OWNED_ITEM_CHOICE_ERROR_MESSAGES
     )
 
 
-def item_relation_form_factory(user: User):
+def item_relation_form_factory(user: User, related_collection: Collection):
     class ItemRelationForm(forms.ModelForm):
-        related_item = _item_choice_factory(user)
+        related_item = _item_choice_factory(user, related_collection)
 
         create_reverse = forms.BooleanField(
             required=False,
