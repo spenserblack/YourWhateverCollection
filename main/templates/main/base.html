@@ -19,7 +19,7 @@
           {% if request.user.is_authenticated %}
             <form method="POST" action="{% url 'main:logout' %}">
               {% csrf_token %}
-              <input type="hidden" value="{{ request.path }}">
+              <input type="hidden" name="next" value="{{ request.path }}">
               <button type="submit" class="secondary">Logout</button>
             </form>
           {% else %}
