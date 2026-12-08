@@ -472,6 +472,86 @@ class TestItemDetailView(TestCase):
             response = self.client.get(self.url)
             self.assertContains(response, NEEDLE, html=True, count=1)
 
+    def test_delete_relation_permissions(self):
+        related_collection = baker.make(
+            Collection,
+            name="Actors",
+            slug="actors",
+            visibility=Collection.VisibilityChoices.PUBLIC,
+        )
+        baker.make(
+            CollectionRelation,
+            collection=self.item.collection,
+            related_collection=related_collection,
+        )
+        related_item = baker.make(
+            Item,
+            collection=related_collection,
+            name="Vlad",
+            slug="vlad",
+            visibility=Item.VisibilityChoices.PUBLIC,
+        )
+        baker.make(ItemRelation, item=self.item, related_item=related_item)
+
+        viewer = baker.make(User, username="viewer")
+        content_type = ContentType.objects.get_for_model(Item)
+        view_permission = Permission.objects.get(
+            codename="view_item", content_type=content_type
+        )
+        viewer.user_permissions.add(view_permission)
+
+        owner = baker.make(User, username="owner")
+        self.item.collection.owners.add(owner)
+        self.item.owners.add(owner)
+
+        VIEW_NEEDLE = format_html(
+            '<li><a href="{url}">{item}</a></li>',
+            item=str(related_item),
+            url=related_item.get_absolute_url(),
+        )
+        DELETE_NEEDLE = format_html(
+            '<a class="button danger" href="{url}">Remove relation</a>',
+            url=reverse(
+                "main:itemrelation-delete",
+                kwargs={
+                    "item__pk": self.item.pk,
+                    "item__slug": self.item.slug,
+                    "related_item__pk": related_item.pk,
+                    "related_item__slug": related_item.slug,
+                },
+            ),
+        )
+
+        positive_tests = [
+            (
+                "Viewers should see the simplified related item list",
+                viewer,
+                VIEW_NEEDLE,
+            ),
+            ("Owners should see the delete option", owner, DELETE_NEEDLE),
+        ]
+
+        negative_tests = [
+            ("Viewers should not see the delete option", viewer, DELETE_NEEDLE),
+            (
+                "Owners should not see the simplified related item list",
+                owner,
+                VIEW_NEEDLE,
+            ),
+        ]
+
+        for message, user, needle in positive_tests:
+            with self.subTest(message, user=user):
+                self.client.force_login(user)
+                response = self.client.get(self.url)
+                self.assertContains(response, needle, html=True, count=1)
+
+        for message, user, needle in negative_tests:
+            with self.subTest(message, user=user):
+                self.client.force_login(user)
+                response = self.client.get(self.url)
+                self.assertNotContains(response, needle, html=True)
+
 
 class TestItemUpdateView(TestCase):
     def setUp(self):

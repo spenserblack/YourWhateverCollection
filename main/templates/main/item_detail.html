@@ -39,11 +39,35 @@
       </div>
     </div>
     {% if related_items %}
-      <ul>
-        {% for related_item in related_items %}
-          <li><a href="{{ related_item.get_absolute_url }}">{{ related_item }}</a></li>
-        {% endfor %}
-      </ul>
+      {% if has_delete_relation_perm %}
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">Item</th>
+              <th scope="col">Controls</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for related_item in related_items %}
+              <tr>
+                <th scope="row">
+                  <a href="{{ related_item.get_absolute_url }}">{{ related_item }}</a>
+                </th>
+                <td>
+                  <a class="button danger" href="{% url 'main:itemrelation-delete' item.pk item.slug related_item.pk related_item.slug %}">
+                    Remove relation
+                  </a>
+                </td>
+            {% endfor %}
+          </tbody>
+        </table>
+      {% else %}
+        <ul>
+          {% for related_item in related_items %}
+            <li><a href="{{ related_item.get_absolute_url }}">{{ related_item }}</a></li>
+          {% endfor %}
+        </ul>
+      {% endif %}
     {% else %}
       <p>There are currently no related items from this collection.</p>
     {% endif %}
