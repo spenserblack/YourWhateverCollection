@@ -42,6 +42,8 @@
           <li><a href="{{ related_item.get_absolute_url }}">{{ related_item }}</a></li>
         {% endfor %}
       </ul>
+    {% else %}
+      <p>There are currently no related items from this collection.</p>
     {% endif %}
   {% endfor %}
 {% endblock main %}

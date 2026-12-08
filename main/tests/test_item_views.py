@@ -391,6 +391,36 @@ class TestItemDetailView(TestCase):
 
         self.assertContains(response, related_item.name, count=1)
 
+    def test_no_related_items_from_related_collection(self):
+        related_collection = baker.make(
+            Collection,
+            name="Actors",
+            slug="actors",
+            visibility=Collection.VisibilityChoices.PUBLIC,
+        )
+        baker.make(
+            CollectionRelation,
+            collection=self.item.collection,
+            related_collection=related_collection,
+        )
+
+        viewer = baker.make(User)
+        content_type = ContentType.objects.get_for_model(Item)
+        view_permission = Permission.objects.get(
+            codename="view_item", content_type=content_type
+        )
+        viewer.user_permissions.add(view_permission)
+        self.client.force_login(viewer)
+
+        response = self.client.get(self.url)
+
+        self.assertContains(
+            response,
+            "<p>There are currently no related items from this collection.</p>",
+            html=True,
+            count=1,
+        )
+
 
 class TestItemUpdateView(TestCase):
     def setUp(self):
