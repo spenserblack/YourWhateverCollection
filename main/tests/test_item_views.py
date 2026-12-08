@@ -421,6 +421,57 @@ class TestItemDetailView(TestCase):
             count=1,
         )
 
+    def test_add_relation_permissions(self):
+        related_collection = baker.make(
+            Collection,
+            name="Actors",
+            slug="actors",
+            visibility=Collection.VisibilityChoices.PUBLIC,
+        )
+        baker.make(
+            CollectionRelation,
+            collection=self.item.collection,
+            related_collection=related_collection,
+        )
+
+        NEEDLE = format_html(
+            '<a href="{url}" class="button primary">Add relation</a>',
+            url=reverse(
+                "main:itemrelation-create",
+                kwargs={
+                    "collection__pk": self.item.collection.pk,
+                    "collection__slug": self.item.collection.slug,
+                    "item__pk": self.item.pk,
+                    "item__slug": self.item.slug,
+                    "related_collection__pk": related_collection.pk,
+                    "related_collection__slug": related_collection.slug,
+                },
+            ),
+        )
+
+        viewer = baker.make(User, username="viewer")
+        content_type = ContentType.objects.get_for_model(Item)
+        view_permission = Permission.objects.get(
+            codename="view_item", content_type=content_type
+        )
+        viewer.user_permissions.add(view_permission)
+
+        owner = baker.make(User, username="owner")
+        self.item.collection.owners.add(owner)
+        self.item.owners.add(owner)
+
+        with self.subTest(
+            "The user should not see the add relation button", user=viewer
+        ):
+            self.client.force_login(viewer)
+            response = self.client.get(self.url)
+            self.assertNotContains(response, NEEDLE, html=True)
+
+        with self.subTest("The user should see the add relation button", user=owner):
+            self.client.force_login(owner)
+            response = self.client.get(self.url)
+            self.assertContains(response, NEEDLE, html=True, count=1)
+
 
 class TestItemUpdateView(TestCase):
     def setUp(self):

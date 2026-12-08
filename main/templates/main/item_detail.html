@@ -33,7 +33,9 @@
         <h4>{{ related_collection }}</h4>
       </div>
       <div class="col-lg-4">
-        <a href="{% url 'main:itemrelation-create' item.collection.pk item.collection.slug item.pk item.slug related_collection.pk related_collection.slug %}" class="button primary">Add relation</a>
+        {% if has_add_relation_perm %}
+          <a href="{% url 'main:itemrelation-create' item.collection.pk item.collection.slug item.pk item.slug related_collection.pk related_collection.slug %}" class="button primary">Add relation</a>
+        {% endif %}
       </div>
     </div>
     {% if related_items %}

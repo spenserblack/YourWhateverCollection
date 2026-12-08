@@ -183,6 +183,8 @@ class ItemDetailView(UserPassesTestMixin, DetailView):
             {
                 "has_change_perm": is_owner or user.has_perm("main.change_item"),
                 "has_delete_perm": is_owner or user.has_perm("main.delete_item"),
+                "has_add_relation_perm": is_owner
+                or user.has_perm("main.add_itemrelation"),
                 "stats": list(self._get_stats()),
                 "relations": list(self._get_relations()),
             }
