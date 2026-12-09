@@ -116,24 +116,17 @@ class StatDefinition(models.Model):
         from .stat_url import StatUrl
 
         kwargs = {"required": False, "label": self.label, "help_text": self.help_text}
-        # TODO: The inferred return type can be more specific if each branch returns
-        #       instead of setting a value.
         if self.kind == self.KindChoices.SMALL_TEXT:
-            model = StatSmallText
-            field_class = forms.CharField
             kwargs.update({"max_length": SMALL_TEXT_SIZE})
-        elif self.kind == self.KindChoices.LARGE_TEXT:
-            model = StatLargeText
-            field_class = forms.CharField
+            return StatSmallText, forms.CharField(**kwargs)
+        if self.kind == self.KindChoices.LARGE_TEXT:
             kwargs.update({"widget": forms.Textarea})
-        elif self.kind == self.KindChoices.INTEGER:
-            model = StatInteger
-            field_class = forms.IntegerField
+            return StatLargeText, forms.CharField(**kwargs)
+        if self.kind == self.KindChoices.INTEGER:
             # NOTE: See https://docs.djangoproject.com/en/6.1/ref/models/fields/#integerfield
             kwargs.update({"min_value": -2147483648, "max_value": 2147483647})
-        elif self.kind == self.KindChoices.FIVE_STAR_RATING:
-            model = StatFiveStarRating
-            field_class = forms.DecimalField
+            return StatInteger, forms.IntegerField(**kwargs)
+        if self.kind == self.KindChoices.FIVE_STAR_RATING:
             kwargs.update(
                 {
                     "min_value": FIVE_STAR_RATING_MIN_VALUE,
@@ -143,21 +136,16 @@ class StatDefinition(models.Model):
                     "step_size": Decimal("0.5"),
                 }
             )
-        elif self.kind == self.KindChoices.DATE:
-            model = StatDate
-            field_class = forms.DateField
-        elif self.kind == self.KindChoices.TIME:
-            model = StatTime
-            field_class = forms.TimeField
-        elif self.kind == self.KindChoices.DATETIME:
-            model = StatDateTime
-            field_class = forms.DateTimeField
-        elif self.kind == self.KindChoices.URL:
-            model = StatUrl
-            field_class = forms.URLField
-        else:
-            raise NotImplementedError(f"Did not recognize kind {self.kind}")
-        return (model, field_class(**kwargs))
+            return StatFiveStarRating, forms.DecimalField(**kwargs)
+        if self.kind == self.KindChoices.DATE:
+            return StatDate, forms.DateField(**kwargs)
+        if self.kind == self.KindChoices.TIME:
+            return StatTime, forms.TimeField(**kwargs)
+        if self.kind == self.KindChoices.DATETIME:
+            return StatDateTime, forms.DateTimeField(**kwargs)
+        if self.kind == self.KindChoices.URL:
+            return StatUrl, forms.URLField(**kwargs)
+        raise NotImplementedError(f"Did not recognize kind {self.kind}")
 
     def __str__(self):
         return self.label
