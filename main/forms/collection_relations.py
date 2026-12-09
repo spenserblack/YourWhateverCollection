@@ -1,5 +1,7 @@
 __all__ = ("collection_relation_form_factory",)
 
+from typing import Any
+
 from django import forms
 from django.core.exceptions import ValidationError
 from django.utils.translation import gettext
@@ -29,6 +31,23 @@ def _collection_choice_factory(user: User):
     )
 
 
+def _create_reverse_disallowed(user: User, cleaned_data: dict[str, Any]):
+    """
+    Returns ``True`` if the user is attempting to create a reverse relationship *and*
+    they don't have permission to.
+    """
+    # NOTE: With these permissions we assume they can do anything, and just leave the
+    #       rest up to form validation.
+    if user.has_perm("main.add_collectionrelation") or user.has_perm(
+        "main.change_collectionrelation"
+    ):
+        return False
+    if not cleaned_data.get("create_reverse", False):
+        return False
+    related_collection: Collection | None = cleaned_data.get("related_collection")
+    return not (related_collection is None or related_collection.is_owned_by(user))
+
+
 def collection_relation_form_factory(user: User):
     class CollectionRelationForm(forms.ModelForm):
         related_collection = _collection_choice_factory(user)
@@ -52,17 +71,7 @@ def collection_relation_form_factory(user: User):
         def clean(self):
             cleaned_data = super().clean()
 
-            # TODO: Make this code prettier.
-            if (
-                not (
-                    user.has_perm("main.add_collectionrelation")
-                    or user.has_perm("main.change_collectionrelation")
-                )
-                and cleaned_data.get("create_reverse", False)
-                and (related_collection := cleaned_data.get("related_collection"))
-                is not None
-                and not related_collection.is_owned_by(user)
-            ):
+            if _create_reverse_disallowed(user, cleaned_data):
                 self.add_error(
                     "create_reverse",
                     ValidationError(
