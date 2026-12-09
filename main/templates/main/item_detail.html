@@ -1,15 +1,15 @@
 {% extends "main/base.html" %}
 {% block main %}
   <div class="row">
-    <div class="col-lg-8">
+    <div class="column-large-8">
       <h2><a href="{{ item.collection.get_absolute_url }}">{{ item.collection }}</a></h2>
     </div>
   </div>
   <div class="row">
-    <div class="col-lg-8">
+    <div class="column-large-8">
       <h3>{{ item }}</h3>
     </div>
-    <div class="col-lg-4">
+    <div class="column-large-4">
       {% if has_change_perm %}
         <a href="{% url 'main:item-update' item.collection.pk item.collection.slug item.pk item.slug %}" class="button primary">Edit</a>
       {% endif %}
@@ -29,10 +29,10 @@
 
   {% for related_collection, related_items in relations %}
     <div class="row">
-      <div class="col-lg-8">
+      <div class="column-large-8">
         <h4>{{ related_collection }}</h4>
       </div>
-      <div class="col-lg-4">
+      <div class="column-large-4">
         {% if has_add_relation_perm %}
           <a href="{% url 'main:itemrelation-create' item.collection.pk item.collection.slug item.pk item.slug related_collection.pk related_collection.slug %}" class="button primary">Add relation</a>
         {% endif %}
