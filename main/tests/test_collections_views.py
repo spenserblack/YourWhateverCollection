@@ -137,7 +137,6 @@ class TestCollectionDetailView(TestCase):
 
         with self.subTest("Anonymous users cannot see private collections"):
             response = self.client.get(url)
-            # TODO: Prompt login instead?
             self.assertEqual(response.status_code, 404)
 
         random_user = baker.make(User)
