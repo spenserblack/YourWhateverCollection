@@ -1,6 +1,13 @@
 #!/bin/sh
 # Formats and checks using all the formatters and style checkers for this project.
-# TODO: Support other package managers. Can be done by checking for the presence of the
-#				executable, or by checking for the presence of the lock file.
-pnpm format
+
+# NOTE: npm will fail with an error because the package manager is pnpm, but at least
+#				that error message will explain that pnpm is required.
+if command -v pnpm >/dev/null 2>&1
+then
+	pnpm format
+else
+	npm run format
+fi
+
 pre-commit run --all-files

@@ -2,6 +2,14 @@
 REM Shortcut to rebuild and collect static assets.
 SET "SCRIPT_DIR=%~dp0"
 CD "%SCRIPT_DIR%.."
-REM TODO: Support other package managers. See TODO in refresh-static.sh
-pnpm run build-css
+where.exe /q pnpm
+
+REM NOTE npm will fail with an error because the package manager is pnpm, but at least
+REM that error message will explain that pnpm is required.
+IF ERRORLEVEL 0 (
+	pnpm run build-css
+) ELSE (
+	npm run build-css
+)
+
 python.exe .\manage.py collectstatic --no-input
