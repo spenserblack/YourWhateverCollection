@@ -363,22 +363,6 @@ class TestItemDetailView(TestCase):
             self.assertContains(response, new_definition_needle, count=1, html=True)
 
     def test_related_items(self):
-        related_item = baker.make(
-            Item,
-            collection__name="Actors",
-            collection__slug="actors",
-            collection__visibility=Collection.VisibilityChoices.PUBLIC,
-            name="Vlad",
-            slug="vlad",
-            visibility=Item.VisibilityChoices.PUBLIC,
-        )
-        baker.make(
-            CollectionRelation,
-            collection=self.item.collection,
-            related_collection=related_item.collection,
-        )
-        baker.make(ItemRelation, item=self.item, related_item=related_item)
-
         viewer = baker.make(User)
         content_type = ContentType.objects.get_for_model(Item)
         view_permission = Permission.objects.get(
@@ -387,9 +371,60 @@ class TestItemDetailView(TestCase):
         viewer.user_permissions.add(view_permission)
         self.client.force_login(viewer)
 
+        related_collection = baker.make(
+            Collection,
+            name="Actors",
+            slug="actors",
+            visibility=Collection.VisibilityChoices.PUBLIC,
+        )
+        baker.make(
+            CollectionRelation,
+            collection=self.item.collection,
+            related_collection=related_collection,
+        )
+        public_related_item = baker.make(
+            Item,
+            collection=related_collection,
+            name="Public item",
+            slug="public-item",
+            visibility=Item.VisibilityChoices.PUBLIC,
+        )
+        private_owned_related_item = baker.make(
+            Item,
+            collection=related_collection,
+            name="Private owned item",
+            slug="private-owned-item",
+            visibility=Item.VisibilityChoices.PRIVATE,
+        )
+        private_owned_related_item.owners.add(viewer)
+        private_unowned_related_item = baker.make(
+            Item,
+            collection=related_collection,
+            name="Private unowned item",
+            slug="private-unowned-item",
+            visibility=Item.VisibilityChoices.PRIVATE,
+        )
+
+        related_items = (
+            public_related_item,
+            private_owned_related_item,
+            private_unowned_related_item,
+        )
+        for related_item in related_items:
+            baker.make(ItemRelation, item=self.item, related_item=related_item)
+
         response = self.client.get(self.url)
 
-        self.assertContains(response, related_item.name, count=1)
+        with self.subTest("The user can see a public related item"):
+            self.assertContains(response, public_related_item.name, count=1)
+
+        with self.subTest("The user can see a private related item that they own"):
+            self.assertContains(response, private_owned_related_item.name, count=1)
+
+        with self.subTest(
+            "The user cannot see a private related item that they do not own"
+        ):
+            self.assertNotContains(response, private_unowned_related_item.name)
 
     def test_no_related_items_from_related_collection(self):
         related_collection = baker.make(

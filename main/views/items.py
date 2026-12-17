@@ -5,6 +5,7 @@ from typing import Any, Generator, override
 
 from django.contrib import messages
 from django.contrib.auth.mixins import UserPassesTestMixin
+from django.db.models import Prefetch
 from django.forms import ModelForm
 from django.http import HttpResponse
 from django.shortcuts import get_object_or_404, redirect
@@ -136,6 +137,8 @@ class ItemDetailView(UserPassesTestMixin, DetailView):
     collection_slug_kwarg = "collection__slug"
     collection_context_object_name = "collection"
 
+    object: ItemModel
+
     @override
     def setup(self, request, *args, **kwargs):
         super().setup(request, *args, **kwargs)
@@ -188,7 +191,7 @@ class ItemDetailView(UserPassesTestMixin, DetailView):
                 "has_delete_relation_perm": is_owner
                 or user.has_perm("main.delete_itemrelation"),
                 "stats": list(self._get_stats()),
-                "relations": list(self._get_relations()),
+                "relations": self._get_relations(),
             }
         )
         return context
@@ -205,16 +208,15 @@ class ItemDetailView(UserPassesTestMixin, DetailView):
             yield (label, value)
 
     def _get_relations(self):
-        # TODO: Reduce queries, probably with a prefetch.
-        related_collections = self.object.collection.related.all()
-        return [
-            (collection, self._get_relations_for_collection(collection))
-            for collection in related_collections
-        ]
-
-    def _get_relations_for_collection(self, related_collection: CollectionModel):
-        # TODO: Limit based on visibility and ownership.
-        return related_collection.items.all() & self.object.related.all()
+        user = self.request.user
+        prefetch_queryset = self.object.related.filter(
+            visibility=ItemModel.VisibilityChoices.PUBLIC
+        )
+        if user.is_authenticated:
+            prefetch_queryset |= user.items.all() & self.object.related.all()
+        return self.object.collection.related.all().prefetch_related(
+            Prefetch("items", queryset=prefetch_queryset, to_attr="visible_items")
+        )
 
 
 class ItemUpdateView(UserPassesTestMixin, _ItemFormView):

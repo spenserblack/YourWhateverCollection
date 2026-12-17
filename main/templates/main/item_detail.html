@@ -27,7 +27,7 @@
     </dl>
   {% endif %}
 
-  {% for related_collection, related_items in relations %}
+  {% for related_collection in relations %}
     <div class="row">
       <div class="column-large-8">
         <h4>{{ related_collection }}</h4>
@@ -38,7 +38,7 @@
         {% endif %}
       </div>
     </div>
-    {% if related_items %}
+    {% if related_collection.visible_items %}
       {% if has_delete_relation_perm %}
         <table>
           <thead>
@@ -48,7 +48,7 @@
             </tr>
           </thead>
           <tbody>
-            {% for related_item in related_items %}
+            {% for related_item in related_collection.visible_items %}
               <tr>
                 <th scope="row">
                   <a href="{{ related_item.get_absolute_url }}">{{ related_item }}</a>
@@ -63,7 +63,7 @@
         </table>
       {% else %}
         <ul>
-          {% for related_item in related_items %}
+          {% for related_item in related_collection.visible_items %}
             <li><a href="{{ related_item.get_absolute_url }}">{{ related_item }}</a></li>
           {% endfor %}
         </ul>
