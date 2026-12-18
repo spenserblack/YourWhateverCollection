@@ -1,8 +1,9 @@
 {% extends "main/base.html" %}
+{% load number_utils %}
 {% block main %}
   <h2>Remove relation between {{ collection }} and {{ related_collection }}?</h2>
   {% if item_relations_count != 0 %}
-    <p class="warning">This will remove {{ item_relations_count }} item relationships.</p>
+    <p class="warning">This will remove {{ item_relations_count|number_text }} item relationships.</p>
   {% endif %}
   <form method="POST">
     {% csrf_token %}

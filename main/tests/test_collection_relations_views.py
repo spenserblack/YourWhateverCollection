@@ -273,7 +273,7 @@ class TestCollectionRelationDeleteView(TestCase):
         response = self.client.get(self.url)
         self.assertContains(
             response,
-            '<p class="warning">This will remove 3 item relationships.</p>',
+            '<p class="warning">This will remove three item relationships.</p>',
             html=True,
             count=1,
         )
