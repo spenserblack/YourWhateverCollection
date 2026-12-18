@@ -14,6 +14,7 @@ from django.views.generic import CreateView, DeleteView
 from ..forms import collection_relation_form_factory
 from ..models import Collection as CollectionModel
 from ..models import CollectionRelation as CollectionRelationModel
+from ..models import ItemRelation as ItemRelationModel
 
 
 class CollectionRelationCreateView(
@@ -101,10 +102,23 @@ class CollectionRelationDeleteView(
             {
                 "collection": self.collection,
                 "related_collection": self.related_collection,
+                "item_relations_count": self.get_item_relations().count(),
             }
         )
         return context
 
     @override
+    def form_valid(self, form):
+        response = super().form_valid(form)
+        self.get_item_relations().delete()
+        return response
+
+    @override
     def get_success_url(self):
         return self.collection.get_absolute_url()
+
+    def get_item_relations(self):
+        return ItemRelationModel.objects.filter(
+            item__collection=self.collection,
+            related_item__collection=self.related_collection,
+        )

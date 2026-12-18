@@ -5,10 +5,6 @@ version.
 
 ## To do items
 
-### Automatically delete item relationships
-
-When a collection relationship is deleted, the item relationships should also be deleted.
-
 ### Define more settings with environment variables
 
 This allows for various deployments.

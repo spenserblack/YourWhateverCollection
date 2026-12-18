@@ -5,7 +5,7 @@ from django.test import TestCase
 from django.urls import reverse
 from model_bakery import baker
 
-from ..models import Collection, CollectionRelation, User
+from ..models import Collection, CollectionRelation, Item, ItemRelation, User
 
 
 class TestCollectionRelationCreateView(TestCase):
@@ -224,6 +224,60 @@ class TestCollectionRelationDeleteView(TestCase):
                 response = self.client.get(self.url)
                 self.assertEqual(response.status_code, expected_status_code)
 
+    def test_without_item_relations(self):
+        # NOTE: 1 reverse relationship.
+        baker.make(
+            CollectionRelation,
+            collection=self.collection_relation.related_collection,
+            related_collection=self.collection_relation.collection,
+        )
+        baker.make(
+            ItemRelation,
+            item__collection=self.collection_relation.related_collection,
+            related_item__collection=self.collection_relation.collection,
+        )
+
+        self.client.force_login(self.deleter)
+
+        response = self.client.get(self.url)
+        self.assertNotContains(response, "This will remove")
+
+    def test_with_item_relations(self):
+        """
+        It warns the user they will delete a certain number of item relationships.
+        """
+        item = baker.make(Item, collection=self.collection_relation.collection)
+
+        # NOTE: 3 item relationships under the collection relationship.
+        for _index in range(3):
+            baker.make(
+                ItemRelation,
+                item__collection=self.collection_relation.collection,
+                related_item__collection=self.collection_relation.related_collection,
+            )
+
+        # NOTE: 1 reverse relationship.
+        baker.make(
+            CollectionRelation,
+            collection=self.collection_relation.related_collection,
+            related_collection=self.collection_relation.collection,
+        )
+        baker.make(
+            ItemRelation,
+            item__collection=self.collection_relation.related_collection,
+            related_item=item,
+        )
+
+        self.client.force_login(self.deleter)
+
+        response = self.client.get(self.url)
+        self.assertContains(
+            response,
+            '<p class="warning">This will remove 3 item relationships.</p>',
+            html=True,
+            count=1,
+        )
+
     def test_post(self):
         """
         It deletes the relation.
@@ -238,4 +292,38 @@ class TestCollectionRelationDeleteView(TestCase):
         with self.subTest("It redirects to main collection"):
             self.assertRedirects(
                 response, self.collection_relation.collection.get_absolute_url()
+            )
+
+    def test_post_with_related_item(self):
+        """
+        It deletes any item relations that depended on the collection relationship.
+        """
+        item = baker.make(Item, collection=self.collection_relation.collection)
+        related_item = baker.make(
+            Item, collection=self.collection_relation.related_collection
+        )
+        item_relation = baker.make(ItemRelation, item=item, related_item=related_item)
+
+        baker.make(
+            CollectionRelation,
+            collection=self.collection_relation.related_collection,
+            related_collection=self.collection_relation.collection,
+        )
+        reverse_item_relation = baker.make(
+            ItemRelation, item=related_item, related_item=item
+        )
+
+        self.client.force_login(self.deleter)
+
+        self.client.post(self.url)
+        self.assertFalse(
+            CollectionRelation.objects.filter(pk=self.collection_relation.pk).exists()
+        )
+
+        with self.subTest("It should remove the dependent item relationship"):
+            self.assertFalse(ItemRelation.objects.filter(pk=item_relation.pk).exists())
+
+        with self.subTest("It should not affect reverse relationships"):
+            self.assertTrue(
+                ItemRelation.objects.filter(pk=reverse_item_relation.pk).exists()
             )
