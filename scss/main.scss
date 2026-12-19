@@ -64,6 +64,54 @@ body {
   box-sizing: border-box;
 }
 
+// Grid system: {{{
+// NOTE I do not enjoy CSS, so if you stumble on this please feel free to fix it.
+$column-unit-width: 8%;
+$column-min-unit: 1;
+$column-max-unit: 12;
+$grid-sizes: (
+  "small": 480px,
+  "medium": 720px,
+  "large": 1280px,
+);
+
+.row {
+  display: flex;
+  width: 100%;
+  flex-direction: row;
+  flex-wrap: wrap;
+  justify-content: flex-start;
+}
+
+.column {
+  flex-grow: 1;
+  width: $column-unit-width * $column-max-unit;
+}
+@for $column-unit from $column-min-unit through $column-max-unit {
+  .column-#{$column-unit} {
+    width: $column-unit-width * $column-unit;
+  }
+}
+
+@mixin column-widths($name, $grid-width) {
+  @for $column-unit from $column-min-unit through $column-max-unit {
+    .column-#{$name}-#{$column-unit} {
+      width: 100%;
+    }
+    @media screen and (min-width: $grid-width) {
+      .column-#{$name}-#{$column-unit} {
+        width: $column-unit-width * $column-unit;
+      }
+    }
+  }
+}
+
+@each $name, $grid-width in $grid-sizes {
+  @include column-widths($name, $grid-width);
+}
+
+// }}}: Grid system
+
 header {
   width: 100%;
   padding: 0.5rem;
