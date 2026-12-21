@@ -1,3 +1,5 @@
+from typing import override
+
 from django.test import TestCase
 from django.urls import reverse
 from django.utils.html import format_html
@@ -7,6 +9,7 @@ from ..models import Collection, Item, User
 
 
 class TestUserLogoutView(TestCase):
+    @override
     def setUp(self):
         self.user = baker.make(User, username="standard-user")
         self.url = reverse("main:logout")

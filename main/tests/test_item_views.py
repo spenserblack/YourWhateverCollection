@@ -1,4 +1,5 @@
 from decimal import Decimal
+from typing import override
 
 from django.conf import settings
 from django.contrib.auth.models import Permission
@@ -21,6 +22,7 @@ from ..models import (
 
 
 class TestItemCreateView(TestCase):
+    @override
     @classmethod
     def setUpTestData(cls):
         super().setUpTestData()
@@ -31,6 +33,7 @@ class TestItemCreateView(TestCase):
             visibility=Collection.VisibilityChoices.PUBLIC,
         )
 
+    @override
     @classmethod
     def setUpClass(cls):
         super().setUpClass()
@@ -139,6 +142,7 @@ class TestItemCreateView(TestCase):
 
 
 class TestItemDetailView(TestCase):
+    @override
     def setUp(self):
         super().setUp()
         self.item = baker.make(
@@ -589,6 +593,7 @@ class TestItemDetailView(TestCase):
 
 
 class TestItemUpdateView(TestCase):
+    @override
     def setUp(self):
         super().setUp()
         self.item = baker.make(
@@ -699,6 +704,7 @@ class TestItemUpdateView(TestCase):
 
 
 class TestItemDeleteView(TestCase):
+    @override
     def setUp(self):
         super().setUp()
         self.item = baker.make(

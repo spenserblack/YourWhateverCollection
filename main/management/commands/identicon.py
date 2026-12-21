@@ -1,3 +1,5 @@
+from typing import override
+
 from django.core.management.base import BaseCommand
 
 from ...models import User
@@ -7,6 +9,7 @@ from ...utils.identicon import identicon
 class Command(BaseCommand):
     help = "Generate an identicon. Useful for simple testing or previewing."
 
+    @override
     def add_arguments(self, parser):
         super().add_arguments(parser)
         parser.add_argument(
@@ -21,6 +24,7 @@ class Command(BaseCommand):
             help="Where the image should be generated",
         )
 
+    @override
     def handle(self, *args, **options):
         self.seed: str = options["seed"]
         self.output: str = options["output"]

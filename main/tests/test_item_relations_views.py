@@ -1,3 +1,5 @@
+from typing import override
+
 from django.conf import settings
 from django.contrib.auth.models import Permission
 from django.contrib.contenttypes.models import ContentType
@@ -12,6 +14,7 @@ from ..models import Collection, CollectionRelation, Item, ItemRelation, User
 class TestItemRelationCreateView(TestCase):
     viewname = "main:itemrelation-create"
 
+    @override
     def setUp(self):
         super().setUp()
         self.collection = baker.make(Collection, name="Movies", slug="movies")
@@ -225,6 +228,7 @@ class TestItemRelationCreateView(TestCase):
 class TestItemRelationDeleteView(TestCase):
     viewname = "main:itemrelation-delete"
 
+    @override
     def setUp(self):
         super().setUp()
         self.item_relation = baker.make(

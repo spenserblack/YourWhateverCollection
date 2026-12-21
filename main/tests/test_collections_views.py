@@ -1,3 +1,5 @@
+from typing import override
+
 from django.conf import settings
 from django.contrib.auth.models import Permission
 from django.contrib.contenttypes.models import ContentType
@@ -678,6 +680,7 @@ class TestCollectionCreateView(TestCase):
 
 
 class TestCollectionUpdateView(TestCase):
+    @override
     def setUp(self):
         self.collection = baker.make(
             Collection,
@@ -748,6 +751,7 @@ class TestCollectionUpdateView(TestCase):
 
 
 class TestCollectionDeleteView(TestCase):
+    @override
     def setUp(self):
         self.collection = baker.make(Collection)
         self.url = reverse(

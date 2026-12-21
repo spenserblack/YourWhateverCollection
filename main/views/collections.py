@@ -32,6 +32,7 @@ from ..models import Item as ItemModel
 class _ViewCollectionMixin:
     model = CollectionModel
 
+    @override
     def get_queryset(self):
         user = self.request.user
         base_qs: QuerySet[CollectionModel] = super().get_queryset()
@@ -63,6 +64,7 @@ class CollectionListView(_ViewCollectionMixin, ListView):
             self.browse_form = self.browse_form_class(prefix=self.browse_form_prefix)
             self.use_browse_form = False
 
+    @override
     def get_queryset(self):
         qs = super().get_queryset()
         if self.use_browse_form:
@@ -117,6 +119,7 @@ class CollectionDetailView(_ViewCollectionMixin, DetailView):
         return related
         return related
 
+    @override
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
         user = self.request.user

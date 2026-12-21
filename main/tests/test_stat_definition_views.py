@@ -1,3 +1,5 @@
+from typing import override
+
 from django.conf import settings
 from django.contrib.auth.models import Permission
 from django.contrib.contenttypes.models import ContentType
@@ -12,6 +14,7 @@ from ..models import Collection, StatDefinition, User
 class TestStatDefinitionCreateView(TestCase):
     viewname = "main:statdefinition-create"
 
+    @override
     def setUp(self):
         super().setUp()
         self.collection = baker.make(Collection, name="Movies", slug="movies")
@@ -95,6 +98,7 @@ class TestStatDefinitionCreateView(TestCase):
 class TestStatDefinitionUpdateView(TestCase):
     viewname = "main:statdefinition-update"
 
+    @override
     def setUp(self):
         super().setUp()
         self.stat_definition = baker.make(
@@ -184,6 +188,7 @@ class TestStatDefinitionUpdateView(TestCase):
 class TestStatDefinitionDeleteView(TestCase):
     viewname = "main:statdefinition-delete"
 
+    @override
     def setUp(self):
         super().setUp()
         self.stat_definition = baker.make(
