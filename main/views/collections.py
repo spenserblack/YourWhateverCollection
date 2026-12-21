@@ -117,7 +117,6 @@ class CollectionDetailView(_ViewCollectionMixin, DetailView):
                 & user.collections.all()
             )
         return related
-        return related
 
     @override
     def get_context_data(self, **kwargs):
