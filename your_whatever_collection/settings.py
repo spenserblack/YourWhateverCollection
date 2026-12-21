@@ -32,6 +32,7 @@ SECRET_KEY = env["SECRET_KEY"]
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = env.get("DEBUG", False)
 TESTING = "test" in sys.argv or "PYTEST_VERSION" in os.environ
+CODESPACES = os.getenv("CODESPACES") == "true"
 
 ALLOWED_HOSTS = []
 CSRF_TRUSTED_ORIGINS = []
@@ -40,7 +41,7 @@ INTERNAL_IPS = ["127.0.0.1"]
 
 # NOTE: Django applications running in a codespace will receive requests from this
 #       domain.
-if os.getenv("CODESPACES") == "true":
+if CODESPACES:
     # NOTE: We're in a codespace, and we should permit requests from this domain.
     # NOTE: This assumes that we're using the default port 8000, and that the codespace
     #       has properly configured the correct environment variables.
