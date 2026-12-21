@@ -20,7 +20,7 @@
       "onFail": "download"
     },
     "packageManager": {
-      "name": "pnpm",
+      "name": "npm",
       "version": "^11",
       "onFail": "download"
     }
@@ -28,5 +28,8 @@
   "devDependencies": {
     "prettier": "^3.9.7",
     "sass": "^1.103.1"
+  },
+  "allowScripts": {
+    "@parcel/watcher@2.6.0": true
   }
 }

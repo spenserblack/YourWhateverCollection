@@ -22,13 +22,7 @@ named collections and dynamically defined stats for collections' items.
    pre-commit install
    ```
 3. Copy [`.env.example`](./.env.example) to `.env`
-4. Make sure you are set up with a Node.js package manager. While [npm][npm]'s,
-   [yarn][yarn]'s, and [pnpm][pnpm]'s lock files [are ignored](./.gitignore) to
-   avoid _requiring_ one specific package manager, most development occurs using
-   [pnpm][pnpm].
-
-   Call the install command (e.g. `pnpm i`) for your preferred Node package
-   manager.
+4. Call `npm install`
 
 ## AI Usage
 
@@ -45,7 +39,3 @@ section should be updated.
 
 The intent of this section isn't to condemn AI users, but to ensure readers that
 this project is written and maintained by a real human.
-
-[npm]: https://www.npmjs.com/
-[pnpm]: https://pnpm.io/
-[yarn]: https://yarnpkg.com/

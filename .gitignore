@@ -228,10 +228,10 @@ __marimo__/
 
 # Node files
 node_modules/
-# We don't want to show too much favoritism to a package manager.
-package-lock.json
+# We don't want to mix package managers.
 yarn.lock
 pnpm-lock.yaml
+pnpm-workspace.yaml
 
 # Built assets
 /static/css/
