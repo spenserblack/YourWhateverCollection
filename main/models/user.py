@@ -7,8 +7,10 @@ __all__ = (
 )
 
 from io import BytesIO
+from typing import override
 
 from django.contrib.auth.models import AbstractUser
+from django.contrib.auth.models import UserManager as BaseUserManager
 from django.core.files import File
 from django.db import models
 from django.utils import timezone
@@ -17,6 +19,32 @@ from PIL import Image
 
 from ..utils.identicon import identicon
 from ..validators import ForbiddenUsernameValidator, UsernameValidator
+
+
+class UserManager(BaseUserManager):
+    @override
+    def create_user(self, *args, **kwargs):
+        user = super().create_user(*args, **kwargs)
+        user.set_identicon()
+        return user
+
+    @override
+    def create_superuser(self, *args, **kwargs):
+        user = super().create_superuser(*args, **kwargs)
+        user.set_identicon()
+        return user
+
+    @override
+    async def acreate_user(self, *args, **kwargs):
+        user = await super().acreate_user(*args, **kwargs)
+        user.set_identicon()
+        return user
+
+    @override
+    async def acreate_superuser(self, *args, **kwargs):
+        user = await super().acreate_superuser(*args, **kwargs)
+        user.set_identicon()
+        return user
 
 
 def picture_upload_to(instance: "User", filename: str):
@@ -142,6 +170,8 @@ class User(AbstractUser):
 
     # NOTE: Unrequire the email field.
     REQUIRED_FIELDS = []
+
+    objects = UserManager()
 
     def clean(self):
         super().clean()
