@@ -11,6 +11,7 @@ https://docs.djangoproject.com/en/6.1/ref/settings/
 """
 
 import os
+import sys
 from pathlib import Path
 
 from ._env import Env
@@ -30,9 +31,12 @@ SECRET_KEY = env["SECRET_KEY"]
 
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = env.get("DEBUG", False)
+TESTING = "test" in sys.argv or "PYTEST_VERSION" in os.environ
 
 ALLOWED_HOSTS = []
 CSRF_TRUSTED_ORIGINS = []
+
+INTERNAL_IPS = ["127.0.0.1"]
 
 # NOTE: Django applications running in a codespace will receive requests from this
 #       domain.
@@ -69,6 +73,12 @@ MIDDLEWARE = [
     "django.contrib.messages.middleware.MessageMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
 ]
+
+# NOTE: According to the documentation, django-debug-toolbar should be disabled during
+#       testing.
+if not TESTING:
+    INSTALLED_APPS = [*INSTALLED_APPS, "debug_toolbar"]
+    MIDDLEWARE = ["debug_toolbar.middleware.DebugToolbarMiddleware", *MIDDLEWARE]
 
 ROOT_URLCONF = "your_whatever_collection.urls"
 
