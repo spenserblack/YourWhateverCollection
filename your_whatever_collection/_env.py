@@ -72,6 +72,43 @@ class Env:
         except KeyError:
             return default
 
+    def database_engine(self, key: str | None = None):
+        if key is None:
+            key = "DATABASE_ENGINE"
+
+        # NOTE: This will need to be revised if 3rd-party backends are ever supported.
+        engine_name = self[key]
+        return f"django.db.backends.{engine_name}"
+
+    _DATABASE_SETTING_KEYS = ("NAME", "USER", "PASSWORD", "HOST", "PORT")
+    _DATABASE_NOT_LOCAL_SETTING_KEYS = ("HOST", "PORT")
+
+    def database(self, base_dir: Path):
+        """
+        Creates a database dictionary. Uses the keys ``DATABASE_ENGINE``,
+        ``DATABASE_NAME``, ``DATABASE_USER``, ``DATABASE_PASSWORD``, ``DATABASE_HOST``,
+        and ``DATABASE_PORT`` to set the entries. Any environment variable that resolves
+        to ``None`` is excluded from the dictionary. The keys ``DATABASE_ENGINE`` and
+        ``DATABASE_NAME`` are required.
+
+        There is a special case where ``DATABASE_NAME`` resolves to a path relative to
+        ``base_dir`` if the host and port are not set.
+
+        See https://docs.djangoproject.com/en/dev/ref/settings/#databases for more
+        information.
+        """
+        engine = self.database_engine()
+        database_setting_pairs = map(
+            lambda key: (key, self.get(f"DATABASE_{key}")), self._DATABASE_SETTING_KEYS
+        )
+        database = {
+            key: value for key, value in database_setting_pairs if value is not None
+        }
+        database["ENGINE"] = engine
+        if any(key not in database for key in self._DATABASE_NOT_LOCAL_SETTING_KEYS):
+            database["NAME"] = base_dir / database["NAME"]
+        return database
+
     _BOOL_ENV_VALUES = {
         "0": False,
         "false": False,

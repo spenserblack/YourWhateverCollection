@@ -5,10 +5,6 @@ version.
 
 ## To do items
 
-### Define more settings with environment variables
-
-This allows for various deployments.
-
 ### Internationalize more stuff
 
 A lot of verbose names use the translation helper functions, but there's text in
