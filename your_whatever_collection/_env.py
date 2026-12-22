@@ -93,3 +93,24 @@ class Env:
     @classmethod
     def as_int(cls, value: str) -> int:
         return int(value)
+
+    @classmethod
+    def create_as_list(
+        cls, map_item: Callable[[str], Any] | None = None, separator: str = ","
+    ):
+        """
+        Creates a converter that transforms a string into a list of values, with
+        ``map_item`` called on each value. If ``map_item`` is ``None``, the string is
+        simply split on the separator without any transformation.
+        """
+        if map_item is None:
+
+            def as_list(value: str):
+                return value.split(separator)
+
+        else:
+
+            def as_list(value: str):
+                return [map_item(item) for item in value.split(separator)]
+
+        return as_list

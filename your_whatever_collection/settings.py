@@ -20,7 +20,15 @@ from ._env import Env
 BASE_DIR = Path(__file__).resolve().parent.parent
 
 Env.load_dotenv(BASE_DIR / ".env")
-env = Env({"DEBUG": Env.as_bool}, "YWC")
+env = Env(
+    {
+        "DEBUG": Env.as_bool,
+        "ALLOWED_HOSTS": Env.create_as_list(),
+        "CSRF_TRUSTED_ORIGINS": Env.create_as_list(),
+        "INTERNAL_IPS": Env.create_as_list(),
+    },
+    "YWC",
+)
 
 
 # Quick-start development settings - unsuitable for production
@@ -34,10 +42,10 @@ DEBUG = env.get("DEBUG", False)
 TESTING = "test" in sys.argv or "PYTEST_VERSION" in os.environ
 CODESPACES = os.getenv("CODESPACES") == "true"
 
-ALLOWED_HOSTS = []
-CSRF_TRUSTED_ORIGINS = []
+ALLOWED_HOSTS = env.get("ALLOWED_HOSTS", [])
+CSRF_TRUSTED_ORIGINS = env.get("CSRF_TRUSTED_ORIGINS", [])
 
-INTERNAL_IPS = ["127.0.0.1"]
+INTERNAL_IPS = env.get("INTERNAL_IPS", [])
 
 # NOTE: Django applications running in a codespace will receive requests from this
 #       domain.
@@ -141,9 +149,9 @@ AUTH_PASSWORD_VALIDATORS = [
 # Internationalization
 # https://docs.djangoproject.com/en/6.1/topics/i18n/
 
-LANGUAGE_CODE = "en-us"
+LANGUAGE_CODE = env["LANGUAGE_CODE"]
 
-TIME_ZONE = "UTC"
+TIME_ZONE = env["TIME_ZONE"]
 
 USE_I18N = True
 
