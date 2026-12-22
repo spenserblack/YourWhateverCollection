@@ -162,11 +162,11 @@ USE_TZ = True
 # https://docs.djangoproject.com/en/6.1/howto/static-files/
 
 STATIC_URL = "static/"
-STATIC_ROOT = env["STATIC_ROOT"]
+STATIC_ROOT = BASE_DIR / env["STATIC_ROOT"]
 # Include root static directory as a source.
 STATICFILES_DIRS = [BASE_DIR / "static"]
 
-MEDIA_ROOT = env["MEDIA_ROOT"]
+MEDIA_ROOT = BASE_DIR / env["MEDIA_ROOT"]
 MEDIA_URL = "media/"
 
 
