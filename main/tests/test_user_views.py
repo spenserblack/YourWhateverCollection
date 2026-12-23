@@ -85,7 +85,7 @@ class TestUserLogin(TestCase):
 
     def test_it_logs_the_user_in(self):
         raw_password = random_password()
-        user = baker.make(User, username="testuser")
+        user = User.objects.create_user("testuser")
         user.set_password(raw_password)
         user.save()
         response = self.client.post(
@@ -103,7 +103,7 @@ class TestUserLogoutView(TestCase):
 
     @override
     def setUp(self):
-        self.user = baker.make(User, username="standard-user")
+        self.user = User.objects.create_user("standard-user")
         self.url = reverse("main:logout")
 
     def test_logout_form(self):
@@ -139,7 +139,7 @@ class TestUserLogoutView(TestCase):
                 self.assertRedirects(response, url)
 
     def test_it_logs_the_user_out(self):
-        user = baker.make(User)
+        user = User.objects.create_user("test-user")
         self.client.force_login(user)
         response = self.client.post(self.url)
         self.assertFalse(response.wsgi_request.user.is_authenticated)

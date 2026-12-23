@@ -55,20 +55,20 @@ class TestItemRelationCreateView(TestCase):
         self.assertRedirects(response, f"{settings.LOGIN_URL}?next={self.url}")
 
     def test_permissions(self):
-        standard_user = baker.make(User, username="standard_user")
-        item_owner = baker.make(User, username="item_owner")
+        standard_user = User.objects.create_user("standard-owner")
+        item_owner = User.objects.create_user("item-owner")
         self.item.collection.owners.add(item_owner)
         self.item.owners.add(item_owner)
-        related_item_owner = baker.make(User, username="related_item_owner")
+        related_item_owner = User.objects.create_user("related-item-owner")
         self.related_item.collection.owners.add(related_item_owner)
         self.related_item.owners.add(related_item_owner)
-        both_owner = baker.make(User, username="both_owner")
+        both_owner = User.objects.create_user("both-owner")
         self.item.owners.add(both_owner)
         self.related_item.owners.add(both_owner)
         self.item.collection.owners.add(both_owner)
         self.related_item.collection.owners.add(both_owner)
 
-        creator = baker.make(User, username="creator")
+        creator = User.objects.create_user("creator")
         content_type = ContentType.objects.get_for_model(ItemRelation)
         add_permission = Permission.objects.get(
             codename="add_itemrelation", content_type=content_type
@@ -92,7 +92,7 @@ class TestItemRelationCreateView(TestCase):
     def test_related_item_options(self):
         OPTION_FORMAT = '<option value="{value}">{label}</option>'
 
-        item_owner = baker.make(User, username="item_owner")
+        item_owner = User.objects.create_user("item-owner")
         self.item.collection.owners.add(item_owner)
         self.item.owners.add(item_owner)
 
@@ -133,7 +133,7 @@ class TestItemRelationCreateView(TestCase):
                 self.assertNotContains(response, needle, html=True)
 
     def test_post(self):
-        creator = baker.make(User, username="creator")
+        creator = User.objects.create_user("creator")
         content_type = ContentType.objects.get_for_model(ItemRelation)
         add_permission = Permission.objects.get(
             codename="add_itemrelation", content_type=content_type
@@ -168,7 +168,7 @@ class TestItemRelationCreateView(TestCase):
             self.assertRedirects(response, self.item.get_absolute_url())
 
     def test_post_with_reverse_relation(self):
-        owner = baker.make(User)
+        owner = User.objects.create_user("owner")
         self.item.collection.owners.add(owner)
         self.item.owners.add(owner)
         self.related_item.collection.owners.add(owner)
@@ -198,7 +198,7 @@ class TestItemRelationCreateView(TestCase):
         )
 
     def test_post_with_reverse_relation_but_no_permission(self):
-        owner = baker.make(User)
+        owner = User.objects.create_user("owner")
         self.item.collection.owners.add(owner)
         self.item.owners.add(owner)
 
@@ -255,7 +255,7 @@ class TestItemRelationDeleteView(TestCase):
                 "related_item__slug": self.item_relation.related_item.slug,
             },
         )
-        self.deleter = baker.make(User, username="deleter")
+        self.deleter = User.objects.create_user("deleter")
         item_content_type = ContentType.objects.get_for_model(Item)
         item_view_permission = Permission.objects.get(
             codename="view_item",
@@ -273,10 +273,10 @@ class TestItemRelationDeleteView(TestCase):
             response = self.client.get(self.url)
             self.assertRedirects(response, f"{settings.LOGIN_URL}?next={self.url}")
 
-        standard_user = baker.make(User)
-        item_owner = baker.make(User)
-        related_item_owner = baker.make(User)
-        both_owner = baker.make(User)
+        standard_user = User.objects.create_user("standard-user")
+        item_owner = User.objects.create_user("item-owner")
+        related_item_owner = User.objects.create_user("related-item-owner")
+        both_owner = User.objects.create_user("both-owner")
         self.item_relation.item.collection.owners.add(item_owner)
         self.item_relation.item.owners.add(item_owner)
         self.item_relation.related_item.collection.owners.add(related_item_owner)

@@ -18,7 +18,7 @@ class TestStatDefinitionCreateView(TestCase):
     def setUp(self):
         super().setUp()
         self.collection = baker.make(Collection, name="Movies", slug="movies")
-        self.owner = baker.make(User)
+        self.owner = User.objects.create_user("owner")
         self.collection.owners.add(self.owner)
         self.url = reverse(
             self.viewname,
@@ -49,7 +49,7 @@ class TestStatDefinitionCreateView(TestCase):
                 self.assertContains(response, needle, count=1, html=True)
 
     def test_creator(self):
-        creator = baker.make(User)
+        creator = User.objects.create_user("creator")
         content_type = ContentType.objects.get_for_model(StatDefinition)
         add_permission = Permission.objects.get(
             codename="add_statdefinition", content_type=content_type
@@ -60,7 +60,7 @@ class TestStatDefinitionCreateView(TestCase):
         self.assertEqual(response.status_code, 200)
 
     def test_post(self):
-        creator = baker.make(User, username="staff")
+        creator = User.objects.create_user("staff")
         collection_content_type = ContentType.objects.get_for_model(Collection)
         stat_definition_content_type = ContentType.objects.get_for_model(StatDefinition)
         view_collection_permission = Permission.objects.get(
@@ -107,7 +107,7 @@ class TestStatDefinitionUpdateView(TestCase):
             collection__name="Movies",
             collection__slug="movies",
         )
-        self.owner = baker.make(User)
+        self.owner = User.objects.create_user("owner")
         self.stat_definition.collection.owners.add(self.owner)
         self.url = reverse(
             self.viewname,
@@ -139,7 +139,7 @@ class TestStatDefinitionUpdateView(TestCase):
                 self.assertContains(response, needle, count=1, html=True)
 
     def test_editor(self):
-        editor = baker.make(User)
+        editor = User.objects.create_user("editor")
         content_type = ContentType.objects.get_for_model(StatDefinition)
         edit_permission = Permission.objects.get(
             codename="change_statdefinition", content_type=content_type
@@ -150,7 +150,7 @@ class TestStatDefinitionUpdateView(TestCase):
         self.assertEqual(response.status_code, 200)
 
     def test_post(self):
-        editor = baker.make(User, username="staff")
+        editor = User.objects.create_user("staff")
         collection_content_type = ContentType.objects.get_for_model(Collection)
         stat_definition_content_type = ContentType.objects.get_for_model(StatDefinition)
         view_collection_permission = Permission.objects.get(
@@ -197,7 +197,7 @@ class TestStatDefinitionDeleteView(TestCase):
             collection__name="Movies",
             collection__slug="movies",
         )
-        self.owner = baker.make(User)
+        self.owner = User.objects.create_user("owner")
         self.stat_definition.collection.owners.add(self.owner)
         self.url = reverse(
             self.viewname,
@@ -221,7 +221,7 @@ class TestStatDefinitionDeleteView(TestCase):
         self.assertEqual(response.status_code, 200)
 
     def test_deleter(self):
-        deleter = baker.make(User)
+        deleter = User.objects.create_user("deleter")
         content_type = ContentType.objects.get_for_model(StatDefinition)
         delete_permission = Permission.objects.get(
             codename="delete_statdefinition", content_type=content_type
@@ -233,7 +233,7 @@ class TestStatDefinitionDeleteView(TestCase):
 
     def test_post(self):
         collection = self.stat_definition.collection
-        deleter = baker.make(User, username="staff")
+        deleter = User.objects.create_user("staff")
         collection_content_type = ContentType.objects.get_for_model(Collection)
         stat_definition_content_type = ContentType.objects.get_for_model(StatDefinition)
         view_collection_permission = Permission.objects.get(

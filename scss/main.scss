@@ -165,3 +165,21 @@ button,
     color: var(--danger-contrast);
   }
 }
+
+img.profile {
+  height: 2.5rem;
+  width: 2.5rem;
+}
+
+// NOTE See https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Global_attributes/popover#examples
+#account-controls-button {
+  padding: 0;
+}
+
+#account-controls {
+  margin: 0;
+  margin-top: 0.5rem;
+  inset: auto;
+  position-area: bottom;
+  border-width: 0.1rem;
+}

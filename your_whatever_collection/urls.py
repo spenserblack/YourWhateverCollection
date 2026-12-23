@@ -16,13 +16,15 @@ Including another URLconf
 """
 
 from django.conf import settings
+from django.conf.urls.static import static
 from django.contrib import admin
 from django.urls import include, path
 
+# NOTE: See https://docs.djangoproject.com/en/dev/ref/urls/#static
 urlpatterns = [
     path("admin/", admin.site.urls),
     path("", include("main.urls")),
-]
+] + static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
 
 if not settings.TESTING:
     from debug_toolbar.toolbar import debug_toolbar_urls

@@ -53,10 +53,10 @@ class TestItemCreateView(TestCase):
         self.assertRedirects(response, f"{settings.LOGIN_URL}?next={self.url}")
 
     def test_permissions(self):
-        standard_user = baker.make(User)
-        owner = baker.make(User)
+        standard_user = User.objects.create_user("standard-user")
+        owner = User.objects.create_user("owner")
         self.collection.owners.add(owner)
-        creator = baker.make(User)
+        creator = User.objects.create_user("creator")
         content_type = ContentType.objects.get_for_model(Item)
         add_permission = Permission.objects.get(
             codename="add_item", content_type=content_type
@@ -92,7 +92,7 @@ class TestItemCreateView(TestCase):
             label="Rating",
         )
 
-        creator = baker.make(User)
+        creator = User.objects.create_user("creator")
         content_type = ContentType.objects.get_for_model(Item)
         add_permission = Permission.objects.get(
             codename="add_item", content_type=content_type
@@ -156,11 +156,11 @@ class TestItemDetailView(TestCase):
         self.url = self.item.get_absolute_url()
 
     def test_permissions(self):
-        standard_user = baker.make(User)
-        owner = baker.make(User)
+        standard_user = User.objects.create_user("standard-user")
+        owner = User.objects.create_user("owner")
         self.item.collection.owners.add(owner)
         self.item.owners.add(owner)
-        viewer = baker.make(User)
+        viewer = User.objects.create_user("viewer")
         content_type = ContentType.objects.get_for_model(Item)
         view_permission = Permission.objects.get(
             codename="view_item", content_type=content_type
@@ -212,16 +212,16 @@ class TestItemDetailView(TestCase):
     def test_edit_link(self):
         self.item.visibility = Item.VisibilityChoices.PUBLIC
         self.item.save()
-        standard_user = baker.make(User, username="standard_user")
-        owner = baker.make(User, username="owner")
+        standard_user = User.objects.create_user("standard-user")
+        owner = User.objects.create_user("owner")
         self.item.collection.owners.add(owner)
-        viewer = baker.make(User, username="viewer")
+        viewer = User.objects.create_user("viewer")
         content_type = ContentType.objects.get_for_model(Item)
         view_permission = Permission.objects.get(
             codename="view_item", content_type=content_type
         )
         viewer.user_permissions.add(view_permission)
-        editor = baker.make(User, username="editor")
+        editor = User.objects.create_user("editor")
         change_permission = Permission.objects.get(
             codename="change_item", content_type=content_type
         )
@@ -260,16 +260,16 @@ class TestItemDetailView(TestCase):
     def test_delete_link(self):
         self.item.visibility = Item.VisibilityChoices.PUBLIC
         self.item.save()
-        standard_user = baker.make(User, username="standard_user")
-        owner = baker.make(User, username="owner")
+        standard_user = User.objects.create_user("standard-user")
+        owner = User.objects.create_user("owner")
         self.item.collection.owners.add(owner)
-        viewer = baker.make(User, username="viewer")
+        viewer = User.objects.create_user("viewer")
         content_type = ContentType.objects.get_for_model(Item)
         view_permission = Permission.objects.get(
             codename="view_item", content_type=content_type
         )
         viewer.user_permissions.add(view_permission)
-        deleter = baker.make(User, username="deleter")
+        deleter = User.objects.create_user("deleter")
         delete_permission = Permission.objects.get(
             codename="delete_item", content_type=content_type
         )
@@ -306,7 +306,7 @@ class TestItemDetailView(TestCase):
                 self.assertContains(response, NEEDLE, html=True, count=1)
 
     def test_stat_visibility(self):
-        viewer = baker.make(User)
+        viewer = User.objects.create_user("viewer")
         content_type = ContentType.objects.get_for_model(Item)
         view_permission = Permission.objects.get(
             codename="view_item", content_type=content_type
@@ -367,7 +367,7 @@ class TestItemDetailView(TestCase):
             self.assertContains(response, new_definition_needle, count=1, html=True)
 
     def test_related_items(self):
-        viewer = baker.make(User)
+        viewer = User.objects.create_user("viewer")
         content_type = ContentType.objects.get_for_model(Item)
         view_permission = Permission.objects.get(
             codename="view_item", content_type=content_type
@@ -443,7 +443,7 @@ class TestItemDetailView(TestCase):
             related_collection=related_collection,
         )
 
-        viewer = baker.make(User)
+        viewer = User.objects.create_user("viewer")
         content_type = ContentType.objects.get_for_model(Item)
         view_permission = Permission.objects.get(
             codename="view_item", content_type=content_type
@@ -488,14 +488,14 @@ class TestItemDetailView(TestCase):
             ),
         )
 
-        viewer = baker.make(User, username="viewer")
+        viewer = User.objects.create_user("viewer")
         content_type = ContentType.objects.get_for_model(Item)
         view_permission = Permission.objects.get(
             codename="view_item", content_type=content_type
         )
         viewer.user_permissions.add(view_permission)
 
-        owner = baker.make(User, username="owner")
+        owner = User.objects.create_user("owner")
         self.item.collection.owners.add(owner)
         self.item.owners.add(owner)
 
@@ -532,14 +532,14 @@ class TestItemDetailView(TestCase):
         )
         baker.make(ItemRelation, item=self.item, related_item=related_item)
 
-        viewer = baker.make(User, username="viewer")
+        viewer = User.objects.create_user("viewer")
         content_type = ContentType.objects.get_for_model(Item)
         view_permission = Permission.objects.get(
             codename="view_item", content_type=content_type
         )
         viewer.user_permissions.add(view_permission)
 
-        owner = baker.make(User, username="owner")
+        owner = User.objects.create_user("owner")
         self.item.collection.owners.add(owner)
         self.item.owners.add(owner)
 
@@ -623,10 +623,10 @@ class TestItemUpdateView(TestCase):
         self.assertRedirects(response, f"{settings.LOGIN_URL}?next={self.url}")
 
     def test_permissions(self):
-        standard_user = baker.make(User)
-        owner = baker.make(User)
+        standard_user = User.objects.create_user("standard-owner")
+        owner = User.objects.create_user("owner")
         self.item.collection.owners.add(owner)
-        editor = baker.make(User)
+        editor = User.objects.create_user("editor")
         content_type = ContentType.objects.get_for_model(Item)
         change_permission = Permission.objects.get(
             codename="change_item", content_type=content_type
@@ -666,7 +666,7 @@ class TestItemUpdateView(TestCase):
             label="Rating",
         )
 
-        editor = baker.make(User)
+        editor = User.objects.create_user("editor")
         content_type = ContentType.objects.get_for_model(Item)
         change_permission = Permission.objects.get(
             codename="change_item", content_type=content_type
@@ -734,10 +734,10 @@ class TestItemDeleteView(TestCase):
         self.assertRedirects(response, f"{settings.LOGIN_URL}?next={self.url}")
 
     def test_permissions(self):
-        standard_user = baker.make(User)
-        owner = baker.make(User)
+        standard_user = User.objects.create_user("standard-user")
+        owner = User.objects.create_user("owner")
         self.item.collection.owners.add(owner)
-        deleter = baker.make(User)
+        deleter = User.objects.create_user("deleter")
         content_type = ContentType.objects.get_for_model(Item)
         delete_permission = Permission.objects.get(
             codename="delete_item", content_type=content_type
@@ -757,7 +757,7 @@ class TestItemDeleteView(TestCase):
                 self.assertEqual(response.status_code, status_code)
 
     def test_post(self):
-        deleter = baker.make(User)
+        deleter = User.objects.create_user("deleter")
         content_type = ContentType.objects.get_for_model(Item)
         delete_permission = Permission.objects.get(
             codename="delete_item", content_type=content_type

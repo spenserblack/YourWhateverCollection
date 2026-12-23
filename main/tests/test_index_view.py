@@ -1,6 +1,5 @@
 from django.test import TestCase
 from django.urls import reverse_lazy
-from model_bakery import baker
 
 from ..models import User
 
@@ -35,7 +34,7 @@ class TestBase(TestCase):
         """
         A logout button should be visible.
         """
-        user = baker.make(User)
+        user = User.objects.create_user("user")
         self.client.force_login(user)
         response = self.client.get(self.url)
 

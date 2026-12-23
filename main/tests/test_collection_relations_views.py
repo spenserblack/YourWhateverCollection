@@ -17,7 +17,7 @@ class TestCollectionRelationCreateView(TestCase):
     def setUp(self):
         super().setUp()
         self.collection = baker.make(Collection, name="Movies", slug="movies")
-        self.owner = baker.make(User)
+        self.owner = User.objects.create_user("owner")
         self.collection.owners.add(self.owner)
         self.url = reverse(
             self.viewname,
@@ -40,7 +40,7 @@ class TestCollectionRelationCreateView(TestCase):
         self.assertEqual(response.status_code, 200)
 
     def test_editor(self):
-        editor = baker.make(User)
+        editor = User.objects.create_user("editor")
         content_type = ContentType.objects.get_for_model(CollectionRelation)
         add_permission = Permission.objects.get(
             codename="add_collectionrelation", content_type=content_type
@@ -51,7 +51,7 @@ class TestCollectionRelationCreateView(TestCase):
         self.assertEqual(response.status_code, 200)
 
     def test_post(self):
-        editor = baker.make(User, username="staff")
+        editor = User.objects.create_user("editor")
         collection_content_type = ContentType.objects.get_for_model(Collection)
         collection_relation_content_type = ContentType.objects.get_for_model(
             CollectionRelation
@@ -97,7 +97,7 @@ class TestCollectionRelationCreateView(TestCase):
             )
 
     def test_post_with_reverse_relation(self):
-        adder = baker.make(User, username="staff")
+        adder = User.objects.create_user("adder")
         collection_content_type = ContentType.objects.get_for_model(Collection)
         collection_relation_content_type = ContentType.objects.get_for_model(
             CollectionRelation
@@ -188,7 +188,7 @@ class TestCollectionRelationDeleteView(TestCase):
                 "related_collection__slug": self.collection_relation.related_collection.slug,
             },
         )
-        self.deleter = baker.make(User, username="deleter")
+        self.deleter = User.objects.create_user("deleter")
         content_type = ContentType.objects.get_for_model(CollectionRelation)
         delete_permission = Permission.objects.get(
             codename="delete_collectionrelation",
@@ -201,10 +201,10 @@ class TestCollectionRelationDeleteView(TestCase):
             response = self.client.get(self.url)
             self.assertRedirects(response, f"{settings.LOGIN_URL}?next={self.url}")
 
-        standard_user = baker.make(User)
-        collection_owner = baker.make(User)
+        standard_user = User.objects.create_user("standard-user")
+        collection_owner = User.objects.create_user("collection-owner")
         self.collection_relation.collection.owners.add(collection_owner)
-        related_collection_owner = baker.make(User)
+        related_collection_owner = User.objects.create_user("related-collection-owner")
         self.collection_relation.related_collection.owners.add(related_collection_owner)
 
         tests = [

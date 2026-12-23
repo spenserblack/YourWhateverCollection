@@ -18,13 +18,20 @@
               <a href="{% url 'main:collection-list' %}">Collections</a>
             </nav>
           </div>
-          <div class="column-medium-4 account-controls">
+          <div class="column-medium-4">
             {% if request.user.is_authenticated %}
-              <form method="POST" action="{% url 'main:logout' %}">
-                {% csrf_token %}
-                <input type="hidden" name="next" value="{{ request.path }}">
-                <button type="submit" class="secondary">Logout</button>
-              </form>
+              <button type="button" id="account-controls-button" class="account-controls" popovertarget="account-controls" title="{{ request.user }}'s account controls">
+                <img class="profile" src="{{ request.user.get_picture.url }}" alt="{{ request.user }}'s profile picture" />
+              </button>
+              <ul popover="auto" id="account-controls">
+                <li>
+                  <form class="inline" method="POST" action="{% url 'main:logout' %}">
+                    {% csrf_token %}
+                    <input type="hidden" name="next" value="{{ request.path }}">
+                    <button type="submit" class="secondary">Logout</button>
+                  </form>
+                </li>
+              </ul>
             {% else %}
               <a class="button attention" href="{% url 'main:login' %}">Login</a>
               <a class="button attention" href="{% url 'main:register' %}?next={{ request.path }}">Register</a>

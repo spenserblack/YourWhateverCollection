@@ -42,7 +42,7 @@ class TestCollectionListView(TestCase):
         It shows a list of public and owned collections.
         """
 
-        user = baker.make(User)
+        user = User.objects.create_user("user")
         public_collection = baker.make(
             Collection,
             name="Test Public Collection",
@@ -141,9 +141,9 @@ class TestCollectionDetailView(TestCase):
             response = self.client.get(url)
             self.assertEqual(response.status_code, 404)
 
-        random_user = baker.make(User)
-        owner = baker.make(User)
-        viewer = baker.make(User)
+        random_user = User.objects.create_user("random-user")
+        owner = User.objects.create_user("owner")
+        viewer = User.objects.create_user("viewer")
         collection.owners.add(owner)
         content_type = ContentType.objects.get_for_model(Collection)
         view_permission = Permission.objects.get(
@@ -180,9 +180,9 @@ class TestCollectionDetailView(TestCase):
             response = self.client.get(self.url)
             self.assertNotContains(response, needle, html=True)
 
-        random_user = baker.make(User)
-        owner = baker.make(User)
-        editor = baker.make(User)
+        random_user = User.objects.create_user("random-user")
+        owner = User.objects.create_user("owner")
+        editor = User.objects.create_user("editor")
         self.collection.owners.add(owner)
         content_type = ContentType.objects.get_for_model(Collection)
         edit_permission = Permission.objects.get(
@@ -220,11 +220,11 @@ class TestCollectionDetailView(TestCase):
         """
         self.collection.visibility = Collection.VisibilityChoices.PUBLIC
         self.collection.save()
-        standard_user = baker.make(User, username="standard_user")
-        owner = baker.make(User, username="owner")
-        item_owner = baker.make(User, username="item_owner")
+        standard_user = User.objects.create_user("standard-user")
+        owner = User.objects.create_user("owner")
+        item_owner = User.objects.create_user("item-owner")
         self.collection.owners.add(owner)
-        item_viewer = baker.make(User, username="item_viewer")
+        item_viewer = User.objects.create_user("item-viewer")
         item_content_type = ContentType.objects.get_for_model(Item)
         item_view_permission = Permission.objects.get(
             codename="view_item", content_type=item_content_type
@@ -298,9 +298,9 @@ class TestCollectionDetailView(TestCase):
             response = self.client.get(self.url)
             self.assertNotContains(response, needle, html=True)
 
-        random_user = baker.make(User)
-        owner = baker.make(User)
-        creator = baker.make(User)
+        random_user = User.objects.create_user("random-user")
+        owner = User.objects.create_user("owner")
+        creator = User.objects.create_user("creator")
         self.collection.owners.add(owner)
         content_type = ContentType.objects.get_for_model(Item)
         create_permission = Permission.objects.get(
@@ -336,7 +336,7 @@ class TestCollectionDetailView(TestCase):
         """
         It lists related collections that the user is allowed to see.
         """
-        user = baker.make(User)
+        user = User.objects.create_user("user")
         self.client.force_login(user)
         public_related = baker.make(
             Collection,
@@ -418,9 +418,9 @@ class TestCollectionDetailView(TestCase):
             response = self.client.get(self.url)
             self.assertNotContains(response, needle, html=True)
 
-        random_user = baker.make(User)
-        owner = baker.make(User)
-        creator = baker.make(User)
+        random_user = User.objects.create_user("random-user")
+        owner = User.objects.create_user("owner")
+        creator = User.objects.create_user("creator")
         self.collection.owners.add(owner)
         content_type = ContentType.objects.get_for_model(CollectionRelation)
         create_permission = Permission.objects.get(
@@ -479,8 +479,8 @@ class TestCollectionDetailView(TestCase):
             next_url=self.collection.get_absolute_url(),
         )
 
-        standard_user = baker.make(User)
-        deleter = baker.make(User)
+        standard_user = User.objects.create_user("standard-user")
+        deleter = User.objects.create_user("deleter")
         content_type = ContentType.objects.get_for_model(CollectionRelation)
         delete_permission = Permission.objects.get(
             codename="delete_collectionrelation", content_type=content_type
@@ -602,9 +602,9 @@ class TestCollectionDetailView(TestCase):
             response = self.client.get(url)
             self.assertNotContains(response, needle, html=True)
 
-        random_user = baker.make(User)
-        owner = baker.make(User)
-        creator = baker.make(User)
+        random_user = User.objects.create_user("random-user")
+        owner = User.objects.create_user("owner")
+        creator = User.objects.create_user("creator")
         collection.owners.add(owner)
         content_type = ContentType.objects.get_for_model(StatDefinition)
         create_permission = Permission.objects.get(
@@ -648,7 +648,7 @@ class TestCollectionCreateView(TestCase):
         self.assertRedirects(response, f"{settings.LOGIN_URL}?next={self.url}")
 
     def test_post(self):
-        user = baker.make(settings.AUTH_USER_MODEL, username="testuser")
+        user = User.objects.create_user("user")
         self.client.force_login(user)
         data = {
             "name": "My Favorite Movies",
@@ -699,14 +699,14 @@ class TestCollectionUpdateView(TestCase):
         self.assertRedirects(response, f"{settings.LOGIN_URL}?next={self.url}")
 
     def test_owner_permissions(self):
-        owner = baker.make(User)
+        owner = User.objects.create_user("owner")
         self.collection.owners.add(owner)
         self.client.force_login(owner)
         response = self.client.get(self.url)
         self.assertEqual(response.status_code, 200)
 
     def test_editor(self):
-        editor = baker.make(User)
+        editor = User.objects.create_user("editor")
         content_type = ContentType.objects.get_for_model(Collection)
         change_permission = Permission.objects.get(
             codename="change_collection", content_type=content_type
@@ -717,7 +717,7 @@ class TestCollectionUpdateView(TestCase):
         self.assertEqual(response.status_code, 200)
 
     def test_post(self):
-        editor = baker.make(User, username="staff")
+        editor = User.objects.create_user("editor")
         content_type = ContentType.objects.get_for_model(Collection)
         view_permission = Permission.objects.get(
             codename="view_collection", content_type=content_type
@@ -767,14 +767,14 @@ class TestCollectionDeleteView(TestCase):
 
     def test_permissions(self):
         content_type = ContentType.objects.get_for_model(Collection)
-        owner = baker.make(User, username="owner")
+        owner = User.objects.create_user("owner")
         self.collection.owners.add(owner)
-        deleter = baker.make(User, username="deleter")
+        deleter = User.objects.create_user("deleter")
         delete_permission = Permission.objects.get(
             codename="delete_collection", content_type=content_type
         )
         deleter.user_permissions.add(delete_permission)
-        viewer = baker.make(User, username="viewer")
+        viewer = User.objects.create_user("viewer")
         view_permission = Permission.objects.get(
             codename="view_collection", content_type=content_type
         )
@@ -793,7 +793,7 @@ class TestCollectionDeleteView(TestCase):
                 self.assertEqual(response.status_code, status_code)
 
     def test_post(self):
-        deleter = baker.make(User, username="staff")
+        deleter = User.objects.create_user("deleter")
         content_type = ContentType.objects.get_for_model(Collection)
         delete_permission = Permission.objects.get(
             codename="delete_collection", content_type=content_type
