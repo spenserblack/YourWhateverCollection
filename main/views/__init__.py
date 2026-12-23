@@ -18,6 +18,7 @@ __all__ = (
     "StatDefinitionDeleteView",
     "UserLoginView",
     "UserLogoutView",
+    "UserRegisterView",
 )
 
 from django.shortcuts import render
@@ -40,7 +41,7 @@ from .stat_definitions import (
     StatDefinitionDeleteView,
     StatDefinitionUpdateView,
 )
-from .users import UserLoginView, UserLogoutView
+from .users import UserLoginView, UserLogoutView, UserRegisterView
 
 
 def index(request):

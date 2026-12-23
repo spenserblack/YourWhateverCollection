@@ -24,6 +24,7 @@
             </form>
           {% else %}
             <a class="button attention" href="{% url 'main:login' %}">Login</a>
+            <a class="button attention" href="{% url 'main:register' %}?next={{ request.path }}">Register</a>
           {% endif %}
         </div>
       </header>

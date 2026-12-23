@@ -9,6 +9,66 @@ from ..models import Collection, Item, User
 from .utils import random_password
 
 
+class TestUserRegister(TestCase):
+    url = reverse_lazy("main:register")
+
+    def test_next_is_set(self):
+        next_url = reverse("main:collection-list")
+        url = format_html("{url}?next={next}", url=self.url, next=next_url)
+        CANARY = format_html(
+            '<input type="hidden" name="next" id="id_next" value="{next}">',
+            next=next_url,
+        )
+
+        response = self.client.get(url)
+        self.assertContains(response, CANARY, html=True, count=1)
+
+    def test_post_with_next(self):
+        PASSWORD = random_password()
+        data = {
+            "username": "new-user",
+            "display_name": "New User",
+            "password1": PASSWORD,
+            "password2": PASSWORD,
+            "next": reverse("main:collection-list"),
+        }
+
+        response = self.client.post(self.url, data)
+        user = response.wsgi_request.user
+
+        self.assertTrue(user.is_authenticated)
+
+        with self.subTest("It sets the user's attributes"):
+            self.assertEqual(user.username, data["username"])
+            self.assertEqual(user.display_name, data["display_name"])
+            self.assertTrue(user.check_password(PASSWORD))
+
+        with self.subTest("It redirects to the next URL"):
+            self.assertRedirects(response, data["next"])
+
+    def test_post_without_next(self):
+        PASSWORD = random_password()
+        data = {
+            "username": "new-user",
+            "display_name": "New User",
+            "password1": PASSWORD,
+            "password2": PASSWORD,
+        }
+
+        response = self.client.post(self.url, data)
+        user = response.wsgi_request.user
+
+        self.assertTrue(user.is_authenticated)
+
+        with self.subTest("It sets the user's attributes"):
+            self.assertEqual(user.username, data["username"])
+            self.assertEqual(user.display_name, data["display_name"])
+            self.assertTrue(user.check_password(PASSWORD))
+
+        with self.subTest("It redirects to the homepage"):
+            self.assertRedirects(response, reverse("main:index"))
+
+
 class TestUserLogin(TestCase):
     url = reverse_lazy("main:login")
 

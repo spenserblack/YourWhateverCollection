@@ -13,6 +13,7 @@ class TestBase(TestCase):
 
     _LOGIN_CANARY = "Login"
     _LOGOUT_CANARY = "Logout"
+    _REGISTER_CANARY = "Register"
     url = reverse_lazy("main:index")
 
     def test_user_is_anonymous(self):
@@ -23,6 +24,9 @@ class TestBase(TestCase):
 
         with self.subTest("The login button is visible"):
             self.assertContains(response, self._LOGIN_CANARY)
+
+        with self.subTest("The register button is visible"):
+            self.assertContains(response, self._REGISTER_CANARY)
 
         with self.subTest("The logout button is not visible"):
             self.assertNotContains(response, self._LOGOUT_CANARY)
@@ -40,3 +44,6 @@ class TestBase(TestCase):
 
         with self.subTest("The login button is not visible"):
             self.assertNotContains(response, self._LOGIN_CANARY)
+
+        with self.subTest("The register button is not visible"):
+            self.assertNotContains(response, self._REGISTER_CANARY)

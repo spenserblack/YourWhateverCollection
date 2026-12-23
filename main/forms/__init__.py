@@ -5,6 +5,7 @@ __all__ = (
     "ItemForm",
     "item_relation_form_factory",
     "StatDefinitionForm",
+    "UserRegisterForm",
 )
 
 from .collection_relations import (
@@ -14,3 +15,4 @@ from .collections import CollectionBrowseForm, CollectionForm
 from .item_relations import item_relation_form_factory
 from .items import ItemForm
 from .stat_definitions import StatDefinitionForm
+from .users import UserRegisterForm

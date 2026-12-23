@@ -175,7 +175,7 @@ class User(AbstractUser):
 
     def clean(self):
         super().clean()
-        self.name = self.name.strip()
+        self.display_name = self.display_name.strip()
         if not self.identicon:
             self.set_identicon()
 

@@ -91,6 +91,7 @@ urlpatterns = (
         views.StatDefinitionDeleteView.as_view(),
         name="statdefinition-delete",
     ),
+    path("users/register/", views.UserRegisterView.as_view(), name="register"),
     path("users/login/", views.UserLoginView.as_view(), name="login"),
     path("users/logout/", views.UserLogoutView.as_view(), name="logout"),
 )
