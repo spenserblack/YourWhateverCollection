@@ -19,7 +19,7 @@ from ..models import User as UserModel
 
 
 class UserLoginView(auth_views.LoginView):
-    template_name = "main/user_login.html"
+    template_name = "main/user_login_form.html"
 
 
 class UserLogoutView(auth_views.LogoutView):
