@@ -124,7 +124,7 @@ class User(AbstractUser):
 
     def get_thumbnail(self):
         """
-        Get's the user's picture thumbnail, defaulting to the identicon's thumbnail.
+        Gets the user's picture thumbnail, defaulting to the identicon's thumbnail.
         """
         return self.picture_thumbnail or self.identicon_thumbnail
 
