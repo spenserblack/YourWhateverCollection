@@ -1,14 +1,42 @@
 from typing import override
 
 from django.test import TestCase
-from django.urls import reverse
+from django.urls import reverse, reverse_lazy
 from django.utils.html import format_html
 from model_bakery import baker
 
 from ..models import Collection, Item, User
+from .utils import random_password
+
+
+class TestUserLogin(TestCase):
+    url = reverse_lazy("main:login")
+
+    def test_it_rejects_if_no_user(self):
+        response = self.client.post(
+            self.url, {"username": "testuser", "password": random_password()}
+        )
+        form = response.context["form"]
+        self.assertFormError(
+            form,
+            None,
+            "Please enter a correct username and password. Note that both fields may be case-sensitive.",
+        )
+
+    def test_it_logs_the_user_in(self):
+        raw_password = random_password()
+        user = baker.make(User, username="testuser")
+        user.set_password(raw_password)
+        user.save()
+        response = self.client.post(
+            self.url, {"username": user.username, "password": raw_password}
+        )
+        self.assertRedirects(response, reverse("main:index"))
 
 
 class TestUserLogoutView(TestCase):
+    url = reverse_lazy("main:logout")
+
     @override
     def setUp(self):
         self.user = baker.make(User, username="standard-user")
@@ -45,3 +73,9 @@ class TestUserLogoutView(TestCase):
             with self.subTest("It should redirect to the next address"):
                 response = self.client.post(self.url, {"next": url})
                 self.assertRedirects(response, url)
+
+    def test_it_logs_the_user_out(self):
+        user = baker.make(User)
+        self.client.force_login(user)
+        response = self.client.post(self.url)
+        self.assertRedirects(response, reverse("main:index"))
