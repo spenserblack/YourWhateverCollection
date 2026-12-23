@@ -91,7 +91,11 @@ class TestUserLogin(TestCase):
         response = self.client.post(
             self.url, {"username": user.username, "password": raw_password}
         )
-        self.assertRedirects(response, reverse("main:index"))
+
+        self.assertTrue(response.wsgi_request.user.is_authenticated)
+
+        with self.subTest("it redirects to the homepage"):
+            self.assertRedirects(response, reverse("main:index"))
 
 
 class TestUserLogoutView(TestCase):
@@ -138,4 +142,7 @@ class TestUserLogoutView(TestCase):
         user = baker.make(User)
         self.client.force_login(user)
         response = self.client.post(self.url)
-        self.assertRedirects(response, reverse("main:index"))
+        self.assertFalse(response.wsgi_request.user.is_authenticated)
+
+        with self.subTest("It redirects to the homepage"):
+            self.assertRedirects(response, reverse("main:index"))
