@@ -13,6 +13,7 @@ from django.contrib.auth.models import AbstractUser
 from django.contrib.auth.models import UserManager as BaseUserManager
 from django.core.files import File
 from django.db import models
+from django.urls import reverse
 from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
 from PIL import Image
@@ -178,6 +179,9 @@ class User(AbstractUser):
         self.display_name = self.display_name.strip()
         if not self.identicon:
             self.set_identicon()
+
+    def get_absolute_url(self):
+        return reverse("main:profile", kwargs={"username": self.username})
 
     def __str__(self):
         return self.display_name or self.get_username()

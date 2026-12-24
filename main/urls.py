@@ -94,4 +94,6 @@ urlpatterns = (
     path("users/register/", views.UserRegisterView.as_view(), name="register"),
     path("users/login/", views.UserLoginView.as_view(), name="login"),
     path("users/logout/", views.UserLogoutView.as_view(), name="logout"),
+    path("users/", views.UserProfileView.as_view(), name="profile"),
+    path("users/<str:username>/", views.UserProfileView.as_view(), name="profile"),
 )

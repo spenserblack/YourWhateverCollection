@@ -146,3 +146,60 @@ class TestUserLogoutView(TestCase):
 
         with self.subTest("It redirects to the homepage"):
             self.assertRedirects(response, reverse("main:index"))
+
+
+class TestUserProfileView(TestCase):
+    viewname = "main:profile"
+
+    @override
+    def setUp(self):
+        super().setUp()
+        self.user = User.objects.create_user("test-user")
+
+    def test_user_not_specified_unauthenticated(self):
+        response = self.client.get(reverse(self.viewname))
+        self.assertRedirects(response, reverse("main:login"))
+
+    def test_user_not_specified_authenticated(self):
+        self.client.force_login(self.user)
+        response = self.client.get(reverse(self.viewname))
+        self.assertContains(response, str(self.user))
+
+    def test_user_specified(self):
+        other_user = User.objects.create_user("other-user")
+        response = self.client.get(
+            reverse(self.viewname, kwargs={"username": other_user.username})
+        )
+        self.assertContains(response, str(other_user))
+
+    def test_user_title(self):
+        CANARY_FORMAT = "<h2>{title}</h2>"
+
+        tests = [
+            ("User has a display name", "Test User", "Test User"),
+            ("User does not have a display name", "", self.user.username),
+        ]
+
+        for message, display_name, title in tests:
+            with self.subTest(message, display_name=display_name):
+                self.user.display_name = display_name
+                self.user.save()
+                response = self.client.get(self.user.get_absolute_url())
+                canary = format_html(CANARY_FORMAT, title=title)
+                self.assertContains(response, canary, html=True, count=1)
+
+    def test_user_has_email(self):
+        EMAIL = "test-user@example.com"
+        self.user.email = EMAIL
+        self.user.save()
+        CANARY = format_html(
+            '<dt>Email</dt><dd><a href="mailto:{email}">{email}</a></dd>', email=EMAIL
+        )
+        response = self.client.get(self.user.get_absolute_url())
+        self.assertContains(response, CANARY, html=True, count=1)
+
+    def test_user_does_not_have_email(self):
+        CANARY = "<dt>Email</dt>"
+        self.assertEqual(self.user.email, "", "Prerequisite")
+        response = self.client.get(self.user.get_absolute_url())
+        self.assertNotContains(response, CANARY, html=True)

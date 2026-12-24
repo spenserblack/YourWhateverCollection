@@ -21,9 +21,10 @@
           <div class="column-medium-4">
             {% if request.user.is_authenticated %}
               <button type="button" id="account-controls-button" class="account-controls" popovertarget="account-controls" title="{{ request.user }}'s account controls">
-                <img class="profile" src="{{ request.user.get_picture.url }}" alt="{{ request.user }}'s profile picture" />
+                <img src="{{ request.user.get_picture.url }}" alt="{{ request.user }}'s profile picture" />
               </button>
               <ul popover="auto" id="account-controls">
+                <li><a href="{% url 'main:profile' %}">Profile</a></li>
                 <li>
                   <form class="inline" method="POST" action="{% url 'main:logout' %}">
                     {% csrf_token %}
