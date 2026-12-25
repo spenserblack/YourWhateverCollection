@@ -151,6 +151,8 @@ class StatDefinition(models.Model):
         return self.label
 
     class Meta:
+        verbose_name = _("stat definition")
+        verbose_name_plural = _("stat definitions")
         ordering = ["collection__name", "order"]
         constraints = [
             models.UniqueConstraint(

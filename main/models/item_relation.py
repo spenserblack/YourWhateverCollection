@@ -43,3 +43,7 @@ class ItemRelation(models.Model):
 
     def __str__(self):
         return self.relationship_name or f"{self.item.name}:{self.related_item.name}"
+
+    class Meta:
+        verbose_name = _("item relation")
+        verbose_name_plural = _("item relations")

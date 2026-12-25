@@ -86,6 +86,8 @@ class Stat(models.Model):
     reverse_relation_names = set(_KIND_TO_REVERSE_RELATION.values())
 
     class Meta:
+        verbose_name = _("stat")
+        verbose_name_plural = _("stats")
         ordering = ["item__name", "definition__order"]
         constraints = [
             models.UniqueConstraint(

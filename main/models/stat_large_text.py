@@ -15,3 +15,7 @@ class StatLargeText(Stat):
         related_name="large_text",
     )
     value = models.TextField(_("value"), blank=True)
+
+    class Meta:
+        verbose_name = _("large text stat")
+        verbose_name_plural = _("large text stats")

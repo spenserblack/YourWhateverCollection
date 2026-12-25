@@ -146,4 +146,6 @@ class Collection(models.Model):
         return self.name
 
     class Meta:
+        verbose_name = _("collection")
+        verbose_name_plural = _("collections")
         ordering = ("name",)

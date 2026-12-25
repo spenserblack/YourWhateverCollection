@@ -15,3 +15,7 @@ class StatUrl(Stat):
         related_name="url",
     )
     value = models.URLField(_("value"), blank=True)
+
+    class Meta:
+        verbose_name = _("URL stat")
+        verbose_name_plural = _("URL stats")

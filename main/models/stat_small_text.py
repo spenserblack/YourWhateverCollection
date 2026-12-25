@@ -16,3 +16,7 @@ class StatSmallText(Stat):
         related_name="small_text",
     )
     value = models.CharField(_("value"), max_length=SMALL_TEXT_SIZE, blank=True)
+
+    class Meta:
+        verbose_name = _("small text stat")
+        verbose_name_plural = _("small text stats")

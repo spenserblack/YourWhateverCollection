@@ -55,6 +55,8 @@ class CollectionRelation(models.Model):
         return f"{self.collection.name} to {self.related_collection.name}"
 
     class Meta:
+        verbose_name = _("collection relation")
+        verbose_name_plural = _("collection relations")
         constraints = (
             models.UniqueConstraint(
                 fields=("collection", "related_collection"), name="%(class)s_unique"

@@ -36,3 +36,7 @@ class StatFiveStarRating(Stat):
         blank=True,
         null=True,
     )
+
+    class Meta:
+        verbose_name = _("five star rating")
+        verbose_name_plural = _("five star ratings")

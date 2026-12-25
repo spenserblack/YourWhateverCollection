@@ -15,3 +15,7 @@ class StatDateTime(Stat):
         related_name="datetime",
     )
     value = models.DateTimeField(_("value"), blank=True, null=True)
+
+    class Meta:
+        verbose_name = _("datetime stat")
+        verbose_name_plural = _("datetime stats")

@@ -185,3 +185,7 @@ class User(AbstractUser):
 
     def __str__(self):
         return self.display_name or self.get_username()
+
+    class Meta:
+        verbose_name = _("user")
+        verbose_name_plural = _("users")

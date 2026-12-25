@@ -15,3 +15,7 @@ class StatDate(Stat):
         related_name="date",
     )
     value = models.DateField(_("value"), blank=True, null=True)
+
+    class Meta:
+        verbose_name = _("date stat")
+        verbose_name_plural = _("date stats")
