@@ -1,9 +1,10 @@
 {% extends "main/user_base.html" %}
+{% load i18n %}
 {% block main %}
   <form method="POST">
     {{ form }}
     {% csrf_token %}
-    <a class="button secondary" href="{% url 'main:index' %}">Back</a>
-    <button type="submit" class="primary">Log in</button>
+    <a class="button secondary" href="{% url 'main:index' %}">{% translate "Back" context "navigation" %}</a>
+    <button type="submit" class="primary">{% translate "Log in" %}</button>
   </form>
 {% endblock main %}

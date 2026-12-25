@@ -1,4 +1,5 @@
 {% extends "main/base.html" %}
+{% load i18n %}
 {% block main %}
   <div class="row">
     <div class="column-large-8">
@@ -6,22 +7,22 @@
     </div>
     <div class="column-large-4">
       {% if perms.main.change_collection or owns_collection %}
-        <a class="button primary" href="{% url 'main:collection-update' collection.pk collection.slug %}">Edit</a>
+        <a class="button primary" href="{% url 'main:collection-update' collection.pk collection.slug %}">{% translate "Edit" %}</a>
       {% endif %}
     </div>
   </div>
   <div class="row">
     <div class="column-large-8">
-      <h3>Items</h3>
+      <h3>{% translate "Items" %}</h3>
     </div>
     {% if perms.main.add_item or owns_collection %}
       <div class="column-large-4">
-        <a class="button primary" href="{% url 'main:item-create' collection.pk collection.slug %}">Add a new item</a>
+        <a class="button primary" href="{% url 'main:item-create' collection.pk collection.slug %}">{% translate "Add a new item" %}</a>
       </div>
     {% endif %}
   </div>
   {% if not items %}
-    <p>There are currently no items in this collection.</p>
+    <p>{% translate "There are currently no items in this collection." %}</p>
   {% else %}
     <ul>
       {% for item in items %}
@@ -29,20 +30,22 @@
       {% endfor %}
     </ul>
   {% endif %}
-  <h3>Related collections</h3>
+  <h3>{% translate "Related collections" %}</h3>
   <p>
-    Related collections are collections where items maybe be related. For example, a collection
-    of movies and a collection of actors could be related.
+    {% blocktranslate trimmed %}
+      Related collections are collections where items maybe be related. For example, a collection
+      of movies and a collection of actors could be related.
+    {% endblocktranslate %}
   </p>
   {% if not related_collections %}
-    <p>There are curently no related collections for this collection.</p>
+    <p>{% translate "There are curently no related collections for this collection." %}</p>
   {% else %}
     {% if perms.main.delete_collectionrelation or owns_collection %}
       <table>
         <thead>
           <tr>
-            <th scope="col">Collection</th>
-            <th scope="col">Controls</th>
+            <th scope="col">{% translate "Collection" %}</th>
+            <th scope="col">{% translate "Controls" context "interactive" %}</th>
           </tr>
         </thead>
         <tbody>
@@ -55,7 +58,7 @@
               </th>
               <td>
                 <a class="button danger" href="{% url 'main:collectionrelation-delete' collection.pk collection.slug related_collection.pk related_collection.slug %}?next={{ collection.get_absolute_url }}">
-                  Remove relation
+                  {% translate "Remove relation" %}
                 </a>
               </td>
             </tr>
@@ -77,23 +80,23 @@
   {% if perms.main.add_collectionrelation or owns_collection %}
     <div class="row">
       <div class="column-12">
-        <a class="button primary" href="{% url 'main:collectionrelation-create' collection.pk collection.slug %}">Add related collection</a>
+        <a class="button primary" href="{% url 'main:collectionrelation-create' collection.pk collection.slug %}">{% translate "Add related collection" %}</a>
       </div>
     </div>
   {% endif %}
-  <h3>Item metadata</h3>
-  <p>This describes the fields that each item in this collection has.</p>
+  <h3>{% translate "Item metadata" %}</h3>
+  <p>{% translate "This describes the fields that each item in this collection has." %}</p>
   {% with stat_definitions=collection.stat_definitions.all %}
     {% if not stat_definitions %}
-      <p>There are currently no stat definitions for this collection.</p>
+      <p>{% translate "There are currently no stat definitions for this collection." %}</p>
     {% else %}
       <table>
         <thead>
           <tr>
-            <th scope="col">Label</th>
-            <th scope="col">Description</th>
-            <th scope="col">Help text</th>
-            <th scope="col">Type</th>
+            <th scope="col">{% translate "Label" %}</th>
+            <th scope="col">{% translate "Description" %}</th>
+            <th scope="col">{% translate "Help text" %}</th>
+            <th scope="col">{% translate "Type" context "item metadata type" %}</th>
           </tr>
         </thead>
         <tbody>
@@ -110,6 +113,6 @@
     {% endif %}
   {% endwith %}
   {% if perms.main.add_statdefinition or owns_collection %}
-    <a class="button primary" href="{% url 'main:statdefinition-create' collection.pk collection.slug %}">Add a new stat definition</a>
+    <a class="button primary" href="{% url 'main:statdefinition-create' collection.pk collection.slug %}">{% translate "Add a new stat definition" %}</a>
   {% endif %}
 {% endblock main %}

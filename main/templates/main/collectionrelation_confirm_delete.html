@@ -1,13 +1,14 @@
 {% extends "main/base.html" %}
+{% load i18n %}
 {% load number_utils %}
 {% block main %}
-  <h2>Remove relation between {{ collection }} and {{ related_collection }}?</h2>
+  <h2>{% blocktranslate %}Remove relation between {{ collection }} and {{ related_collection }}?{% endblocktranslate %}</h2>
   {% if item_relations_count != 0 %}
-    <p class="warning">This will remove {{ item_relations_count|number_text }} item relationships.</p>
+    <p class="warning">{% blocktranslate with count=item_relations_count|number_text %}This will remove {{ count }} item relationships.{% endblocktranslate %}</p>
   {% endif %}
   <form method="POST">
     {% csrf_token %}
     {{ form }}
-    <button type="submit" class="danger">Remove relation</button>
+    <button type="submit" class="danger">{% translate "Remove relation" %}</button>
   </form>
 {% endblock main %}

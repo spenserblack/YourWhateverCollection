@@ -1,9 +1,10 @@
 {% extends "main/base.html" %}
+{% load i18n %}
 {% block main %}
-  <h2>Remove relation between {{ item }} and {{ related_item }}?</h2>
+  <h2>{% blocktranslate %}Remove relation between {{ item }} and {{ related_item }}?{% endblocktranslate %}</h2>
   <form method="POST">
     {% csrf_token %}
     {{ form }}
-    <button type="submit" class="danger">Remove relation</button>
+    <button type="submit" class="danger">{% translate "Remove relation" %}</button>
   </form>
 {% endblock main %}

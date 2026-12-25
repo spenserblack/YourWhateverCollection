@@ -1,3 +1,4 @@
+{% load i18n %}
 {% load static %}
 <!DOCTYPE html>
 <html>
@@ -15,27 +16,27 @@
           <div class="column-medium-8">
             <nav>
               <h1><a href="{% url 'main:index' %}">YourWhateverCollection</a></h1>
-              <a href="{% url 'main:collection-list' %}">Collections</a>
+              <a href="{% url 'main:collection-list' %}">{% translate "Collections" %}</a>
             </nav>
           </div>
           <div class="column-medium-4">
             {% if request.user.is_authenticated %}
-              <button type="button" id="account-controls-button" class="account-controls" popovertarget="account-controls" title="{{ request.user }}'s account controls">
-                <img src="{{ request.user.get_picture.url }}" alt="{{ request.user }}'s profile picture" />
+              <button type="button" id="account-controls-button" class="account-controls" popovertarget="account-controls" title="{% blocktranslate with user=request.user %}{{ user }}'s account controls"{% endblocktranslate %}>
+                <img src="{{ request.user.get_picture.url }}" alt="{% blocktranslate with user=request.user %}{{ user }}'s profile picture{% endblocktranslate %}" />
               </button>
               <ul popover="auto" id="account-controls">
-                <li><a href="{% url 'main:profile' %}">Profile</a></li>
+                <li><a href="{% url 'main:profile' %}">{% translate "Profile" %}</a></li>
                 <li>
                   <form class="inline" method="POST" action="{% url 'main:logout' %}">
                     {% csrf_token %}
                     <input type="hidden" name="next" value="{{ request.path }}">
-                    <button type="submit" class="secondary">Logout</button>
+                    <button type="submit" class="secondary">{% translate "Logout" %}</button>
                   </form>
                 </li>
               </ul>
             {% else %}
-              <a class="button attention" href="{% url 'main:login' %}">Login</a>
-              <a class="button attention" href="{% url 'main:register' %}?next={{ request.path }}">Register</a>
+              <a class="button attention" href="{% url 'main:login' %}">{% translate "Login" %}</a>
+              <a class="button attention" href="{% url 'main:register' %}?next={{ request.path }}">{% translate "Register" %}</a>
             {% endif %}
           </div>
         </div>

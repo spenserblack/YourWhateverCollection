@@ -1,12 +1,13 @@
 {% extends "main/base.html" %}
+{% load i18n %}
 {% block main %}
   <h2>{{ user }}</h2>
-  <img class="profile-picture" src="{{ user.get_picture.url }}" alt="{{ user }}'s profile picture" />
+  <img class="profile-picture" src="{{ user.get_picture.url }}" alt="{% blocktranslate %}{{ user }}'s profile picture{% endblocktranslate %}" />
   <dl>
-    <dt>Username</dt>
+    <dt>{% translate "Username" %}</dt>
     <dd><a href="{{ user.get_absolute_url }}">{{ user.get_username }}</a></dd>
     {% if user.email %}
-      <dt>Email</dt>
+      <dt>{% translate "Email" %}</dt>
       <dd><a href="mailto:{{ user.email }}">{{ user.email }}</a></dd>
     {% endif %}
   </dl>

@@ -1,16 +1,17 @@
 {% extends "main/base.html" %}
+{% load i18n %}
 {% block main %}
   <div class="row">
     <div class="column-medium-6">
-      <h2>Collections</h2>
+      <h2>{% translate "Collections" %}</h2>
     </div>
     <div class="column-medium-6">
-      <a class="button primary" href="{% url 'main:collection-create' %}">Create</a>
+      <a class="button primary" href="{% url 'main:collection-create' %}">{% translate "Create" %}</a>
     </div>
   </div>
   <form method="GET">
     {{ browse_form }}
-    <button type="submit" class="primary">Search</button>
+    <button type="submit" class="primary">{% translate "Search" %}</button>
   </form>
   {% if collections %}
     <ul class="collections">
@@ -19,6 +20,6 @@
       {% endfor %}
     </ul>
   {% else %}
-    <p class="warning">No collections have been created yet. <a href="{% url 'main:collection-create' %}">Add one?</a></p>
+    <p class="warning">{% translate "No collections have been created yet." %} <a href="{% url 'main:collection-create' %}">{% translate "Add one?" context "add a new collection" %}</a></p>
   {% endif %}
 {% endblock main %}

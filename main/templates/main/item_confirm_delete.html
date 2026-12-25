@@ -1,10 +1,11 @@
 {% extends "main/base.html" %}
+{% load i18n %}
 {% block main %}
   <h2>{{ collection }}</h2>
-  <h3>Delete {{ item }}?</h3>
+  <h3>{% blocktranslate %}Delete {{ item }}?{% endblocktranslate %}</h3>
   <form method="POST">
     {% csrf_token %}
     {{ form }}
-    <button type="submit" class="danger">Delete</button>
+    <button type="submit" class="danger">{% translate "Delete" %}</button>
   </form>
 {% endblock main %}

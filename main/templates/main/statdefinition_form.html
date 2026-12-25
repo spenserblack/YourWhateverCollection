@@ -1,11 +1,12 @@
 {% extends "main/base.html" %}
+{% load i18n %}
 {% block main %}
   <h2>{{ collection }}</h2>
   <h3>
     {% if stat_definition %}
-      Update {{ stat_definition }}
+      {% blocktranslate %}Update {{ stat_definition }}{% endblocktranslate %}
     {% else %}
-      New stat definition
+      {% translate "New stat definition" %}
     {% endif %}
   </h3>
   <form method="POST">
@@ -13,9 +14,9 @@
     {{ form }}
     <button type="submit" class="primary">
       {% if stat_definition %}
-        Update
+        {% translate "Update" %}
       {% else %}
-        Create
+        {% translate "Create" %}
       {% endif %}
     </button>
   </form>

@@ -1,9 +1,10 @@
 {% extends "main/base.html" %}
+{% load i18n %}
 {% block main %}
-  <h2>New collection relationship</h2>
+  <h2>{% translate "New collection relationship" %}</h2>
   <form method="POST">
     {% csrf_token %}
     {{ form }}
-    <button type="submit" class="primary">Create relationship</button>
+    <button type="submit" class="primary">{% translate "Create relationship" %}</button>
   </form>
 {% endblock main %}
