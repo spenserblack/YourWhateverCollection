@@ -9,6 +9,7 @@ from typing import override
 from django.contrib.auth.mixins import UserPassesTestMixin
 from django.contrib.messages.views import SuccessMessageMixin
 from django.shortcuts import get_object_or_404
+from django.utils.translation import gettext_lazy as _
 from django.views.generic import CreateView, DeleteView
 
 from ..forms import collection_relation_form_factory
@@ -22,7 +23,7 @@ class CollectionRelationCreateView(
 ):
     model = CollectionRelationModel
 
-    success_message = "Created a relationship with %(related_collection)s"
+    success_message = _("Created a relationship with %(related_collection)s")
 
     @override
     def setup(self, request, *args, **kwargs):
@@ -62,7 +63,7 @@ class CollectionRelationDeleteView(
 ):
     model = CollectionRelationModel
 
-    success_message = "Removed relationship."
+    success_message = _("Removed relationship.")
 
     @override
     def setup(self, request, *args, **kwargs):

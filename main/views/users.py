@@ -15,6 +15,7 @@ from django.contrib.messages.views import SuccessMessageMixin
 from django.http import HttpResponseRedirect
 from django.shortcuts import get_object_or_404
 from django.urls import reverse_lazy
+from django.utils.translation import gettext_lazy as _
 from django.views.generic import CreateView, DetailView
 
 from ..forms import UserRegisterForm
@@ -34,7 +35,7 @@ class UserRegisterView(SuccessMessageMixin, CreateView):
     form_class = UserRegisterForm
     template_name_suffix = "_register_form"
     success_url = reverse_lazy("main:index")
-    success_message = "%(username)s created and logged in."
+    success_message = _("%(username)s created and logged in.")
 
     @override
     def get_form(self, form_class=None):

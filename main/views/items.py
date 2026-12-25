@@ -10,6 +10,7 @@ from django.forms import ModelForm
 from django.http import HttpResponse
 from django.shortcuts import get_object_or_404, redirect
 from django.utils.text import slugify
+from django.utils.translation import gettext
 from django.views.generic import DeleteView, DetailView, TemplateView
 
 from ..forms import ItemForm
@@ -109,7 +110,7 @@ class ItemCreateView(UserPassesTestMixin, _ItemFormView):
 
     @override
     def get_success_message(self, item: ItemModel):
-        return f"Created {item}!"
+        return gettext("Created %(item)s!") % {"item": item}
 
     @override
     def forms_valid(self, main_form: ItemForm, stat_forms: Iterable[ModelForm]):
@@ -259,7 +260,7 @@ class ItemUpdateView(UserPassesTestMixin, _ItemFormView):
 
     @override
     def get_success_message(self, item: ItemModel):
-        return f"Updated {item}!"
+        return gettext("Updated %(item)s!") % {"item": item}
 
     @override
     def forms_valid(self, main_form: ItemForm, stat_forms: Iterable[ModelForm]):

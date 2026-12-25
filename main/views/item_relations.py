@@ -9,6 +9,7 @@ from typing import override
 from django.contrib.auth.mixins import UserPassesTestMixin
 from django.contrib.messages.views import SuccessMessageMixin
 from django.shortcuts import get_object_or_404
+from django.utils.translation import gettext_lazy as _
 from django.views.generic import CreateView, DeleteView
 
 from ..forms import item_relation_form_factory
@@ -20,7 +21,7 @@ from ..models import ItemRelation as ItemRelationModel
 class ItemRelationCreateView(UserPassesTestMixin, SuccessMessageMixin, CreateView):
     model = ItemRelationModel
 
-    success_message = "Created a relationship with %(related_item)s"
+    success_message = _("Created a relationship with %(related_item)s")
 
     collection_pk_kwarg = "collection__pk"
     collection_slug_kwarg = "collection__slug"
@@ -77,7 +78,7 @@ class ItemRelationCreateView(UserPassesTestMixin, SuccessMessageMixin, CreateVie
 class ItemRelationDeleteView(UserPassesTestMixin, SuccessMessageMixin, DeleteView):
     model = ItemRelationModel
 
-    success_message = "Removed relationship."
+    success_message = _("Removed relationship.")
 
     @override
     def setup(self, request, *args, **kwargs):

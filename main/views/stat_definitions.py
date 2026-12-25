@@ -9,6 +9,7 @@ from typing import override
 from django.contrib.auth.mixins import UserPassesTestMixin
 from django.contrib.messages.views import SuccessMessageMixin
 from django.shortcuts import get_object_or_404
+from django.utils.translation import gettext_lazy as _
 from django.views.generic import CreateView, DeleteView, UpdateView
 
 from ..forms import StatDefinitionForm
@@ -41,7 +42,7 @@ class StatDefinitionCreateView(
     model = StatDefinitionModel
     form_class = StatDefinitionForm
     context_object_name = "stat_definition"
-    success_message = "Stat %(label)s successfully added."
+    success_message = _("Stat %(label)s successfully added.")
 
     @override
     def test_func(self):
@@ -66,7 +67,7 @@ class StatDefinitionUpdateView(
     model = StatDefinitionModel
     form_class = StatDefinitionForm
     context_object_name = "stat_definition"
-    success_message = "Stat %(label)s successfully updated."
+    success_message = _("Stat %(label)s successfully updated.")
 
     @override
     def test_func(self):
@@ -84,7 +85,7 @@ class StatDefinitionDeleteView(
     _WithCollectionMixin, SuccessMessageMixin, UserPassesTestMixin, DeleteView
 ):
     model = StatDefinitionModel
-    success_message = "Stat definition successfully deleted."
+    success_message = _("Stat definition successfully deleted.")
 
     @override
     def test_func(self):
