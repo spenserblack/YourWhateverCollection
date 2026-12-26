@@ -86,6 +86,16 @@ class Collection(models.Model):
         related_name="+",
     )
 
+    items_updated_at = models.DateTimeField(
+        _("items updated at"),
+        null=True,
+        blank=True,
+        editable=False,
+        help_text=_(
+            "The last time this collection's items have been created, updated, or deleted."
+        ),
+    )
+
     VisibilityChoices = BaseVisibilityChoices
 
     visibility = models.CharField(

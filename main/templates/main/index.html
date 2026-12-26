@@ -1,7 +1,40 @@
 {% extends "main/base.html" %}
+{% load i18n %}
 {% block main %}
-  <p>
-    I should probably put something interesting here. For now, check out
-    <a href="{% url 'main:collection-list' %}">the list of collections</a>.
-  </p>
+  <h2>{% translate "New users" %}</h2>
+  <div class="row">
+    {% if new_users %}
+      <ul>
+        {% for user in new_users %}
+          <li><a href="{{ user.get_absolute_url }}">{{ user }}</a></li>
+        {% endfor %}
+      </ul>
+    {% else %}
+      <p>{% translate "There are no registered users in this application yet." %}</p>
+    {% endif %}
+  </div>
+  <h2>{% translate "New collections" %}</h2>
+  <div class="row">
+    {% if new_collections %}
+      <ul>
+        {% for collection in new_collections %}
+          <li><a href="{{ collection.get_absolute_url }}">{{ collection }}</a></li>
+        {% endfor %}
+      </ul>
+    {% else %}
+      <p>{% translate "There are no collections in this application yet." %}</p>
+    {% endif %}
+  </div>
+  <h2>{% translate "Recently active collections" %}</h2>
+  <div class="row">
+    {% if recently_active_collections %}
+      <ul>
+        {% for collection in recently_active_collections %}
+          <li><a href="{{ collection.get_absolute_url }}">{{ collection }}</a></li>
+        {% endfor %}
+      </ul>
+    {% else %}
+      <p>{% translate "There are no collections in this application yet." %}</p>
+    {% endif %}
+  </div>
 {% endblock main %}

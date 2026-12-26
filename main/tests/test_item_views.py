@@ -1,3 +1,5 @@
+import unittest.mock
+from datetime import datetime
 from decimal import Decimal
 from typing import override
 
@@ -6,6 +8,7 @@ from django.contrib.auth.models import Permission
 from django.contrib.contenttypes.models import ContentType
 from django.test import TestCase
 from django.urls import reverse
+from django.utils import timezone
 from django.utils.html import format_html
 from model_bakery import baker
 
@@ -75,7 +78,10 @@ class TestItemCreateView(TestCase):
                 response = self.client.get(self.url)
                 self.assertEqual(response.status_code, status_code)
 
-    def test_post(self):
+    @unittest.mock.patch("django.utils.timezone.now")
+    def test_post(self, mock_timezone_now):
+        now = datetime(2005, 12, 2, tzinfo=timezone.UTC)
+        mock_timezone_now.return_value = now
         """
         It creates an item if the main form and all stat forms are valid.
         """
@@ -139,6 +145,9 @@ class TestItemCreateView(TestCase):
 
         with self.subTest("It redirects to the item's detail view"):
             self.assertRedirects(response, item.get_absolute_url())
+
+        with self.subTest("It sets the collection's `items_updated_at` field"):
+            self.assertEqual(item.collection.items_updated_at, now)
 
 
 class TestItemDetailView(TestCase):
@@ -645,7 +654,10 @@ class TestItemUpdateView(TestCase):
                 response = self.client.get(self.url)
                 self.assertEqual(response.status_code, status_code)
 
-    def test_post(self):
+    @unittest.mock.patch("django.utils.timezone.now")
+    def test_post(self, mock_timezone_now):
+        now = datetime(2005, 12, 2, tzinfo=timezone.UTC)
+        mock_timezone_now.return_value = now
         """
         It creates an item if the main form and all stat forms are valid.
         """
@@ -702,6 +714,10 @@ class TestItemUpdateView(TestCase):
         with self.subTest("It redirects to the item's detail view"):
             self.assertRedirects(response, item.get_absolute_url())
 
+        with self.subTest("It sets the collection's `items_updated_at` field"):
+            self.item.collection.refresh_from_db()
+            self.assertEqual(self.item.collection.items_updated_at, now)
+
 
 class TestItemDeleteView(TestCase):
     @override
@@ -756,7 +772,10 @@ class TestItemDeleteView(TestCase):
                 response = self.client.get(self.url)
                 self.assertEqual(response.status_code, status_code)
 
-    def test_post(self):
+    @unittest.mock.patch("django.utils.timezone.now")
+    def test_post(self, mock_timezone_now):
+        now = datetime(2005, 12, 2, tzinfo=timezone.UTC)
+        mock_timezone_now.return_value = now
         deleter = User.objects.create_user("deleter")
         content_type = ContentType.objects.get_for_model(Item)
         delete_permission = Permission.objects.get(
@@ -772,3 +791,7 @@ class TestItemDeleteView(TestCase):
 
         with self.subTest("It redirects to the collection's detail view"):
             self.assertRedirects(response, self.item.collection.get_absolute_url())
+
+        with self.subTest("It sets the collection's `items_updated_at` field"):
+            self.item.collection.refresh_from_db()
+            self.assertEqual(self.item.collection.items_updated_at, now)

@@ -9,6 +9,7 @@ from django.db.models import Prefetch
 from django.forms import ModelForm
 from django.http import HttpResponse
 from django.shortcuts import get_object_or_404, redirect
+from django.utils import timezone
 from django.utils.text import slugify
 from django.utils.translation import gettext
 from django.views.generic import DeleteView, DetailView, TemplateView
@@ -126,6 +127,8 @@ class ItemCreateView(UserPassesTestMixin, _ItemFormView):
         response = redirect(item)
         main_form.instance.owners.add(user)
         messages.success(self.request, self.get_success_message(item))
+        self.collection.items_updated_at = timezone.now()
+        self.collection.save(update_fields=("items_updated_at",))
         return response
 
 
@@ -270,6 +273,8 @@ class ItemUpdateView(UserPassesTestMixin, _ItemFormView):
             form.instance.item = item
             form.save()
         messages.success(self.request, self.get_success_message(item))
+        self.collection.items_updated_at = timezone.now()
+        self.collection.save(update_fields=("items_updated_at",))
         return redirect(item)
 
     @override
@@ -307,6 +312,13 @@ class ItemDeleteView(UserPassesTestMixin, DeleteView):
         context = super().get_context_data(**kwargs)
         context["collection"] = self.collection
         return context
+
+    @override
+    def form_valid(self, form):
+        response = super().form_valid(form)
+        self.collection.items_updated_at = timezone.now()
+        self.collection.save(update_fields=("items_updated_at",))
+        return response
 
     @override
     def get_success_url(self):
