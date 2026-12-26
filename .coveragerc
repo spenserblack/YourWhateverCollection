@@ -2,3 +2,6 @@
 # NOTE: Currently, ctrace is needed for some plugins to work.
 core = ctrace
 plugins = django_coverage_plugin
+omit =
+    manage.py
+    */migrations/*
