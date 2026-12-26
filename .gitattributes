@@ -1,2 +1,3 @@
 /manage.py linguist-generated
 *.html linguist-language=HTMLDjango
+*/migrations/*.py linguist-generated
