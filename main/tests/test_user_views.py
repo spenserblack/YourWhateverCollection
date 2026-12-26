@@ -150,6 +150,7 @@ class TestUserLogoutView(TestCase):
 
 class TestUserProfileView(TestCase):
     viewname = "main:profile"
+    collection_heading_canary = "<h3>Collections</h3>"
 
     @override
     def setUp(self):
@@ -203,3 +204,94 @@ class TestUserProfileView(TestCase):
         self.assertEqual(self.user.email, "", "Prerequisite")
         response = self.client.get(self.user.get_absolute_url())
         self.assertNotContains(response, CANARY, html=True)
+
+    def test_no_collection(self):
+        response = self.client.get(self.user.get_absolute_url())
+        self.assertNotContains(response, self.collection_heading_canary)
+
+    def test_collection_visibility(self):
+        """
+        It shows the user's collections.
+        """
+        url = self.user.get_absolute_url()
+        other_user = User.objects.create_user(username="other-user")
+        public_collection = baker.make(
+            Collection,
+            name="Public",
+            slug="public",
+            visibility=Collection.VisibilityChoices.PUBLIC,
+            owners=[self.user],
+        )
+        private_collection = baker.make(
+            Collection,
+            name="Private",
+            slug="private",
+            visibility=Collection.VisibilityChoices.PRIVATE,
+            owners=[self.user],
+        )
+        shared_private_collection = baker.make(
+            Collection,
+            name="Private (Shared)",
+            slug="private-shared",
+            visibility=Collection.VisibilityChoices.PRIVATE,
+            owners=[self.user, other_user],
+        )
+
+        CANARY_FORMAT = '<a href="{url}">{title}</a>'
+        public_collection_canary = format_html(
+            CANARY_FORMAT,
+            url=public_collection.get_absolute_url(),
+            title=str(public_collection),
+        )
+        private_collection_canary = format_html(
+            CANARY_FORMAT,
+            url=private_collection.get_absolute_url(),
+            title=str(private_collection),
+        )
+        shared_private_collection_canary = format_html(
+            CANARY_FORMAT,
+            url=shared_private_collection.get_absolute_url(),
+            title=str(shared_private_collection),
+        )
+
+        with self.subTest("Anonymous users only see public collections"):
+            response = self.client.get(url)
+            self.assertTrue(response.wsgi_request.user.is_anonymous, "Prerequisite")
+            self.assertContains(
+                response, self.collection_heading_canary, html=True, count=1
+            )
+            self.assertContains(response, public_collection_canary, html=True, count=1)
+            self.assertNotContains(response, private_collection_canary, html=True)
+            self.assertNotContains(
+                response, shared_private_collection_canary, html=True
+            )
+
+        positive_tests = [
+            (self.user, public_collection_canary),
+            (self.user, private_collection_canary),
+            (self.user, shared_private_collection_canary),
+            (other_user, public_collection_canary),
+            (other_user, shared_private_collection_canary),
+        ]
+
+        negative_tests = [
+            (other_user, private_collection),
+        ]
+
+        for user, canary in positive_tests:
+            with self.subTest("The collection should be visible", user=user):
+                self.client.force_login(user)
+                response = self.client.get(url)
+                self.assertContains(
+                    response, self.collection_heading_canary, html=True, count=1
+                )
+                self.assertContains(response, canary, html=True, count=1)
+
+        for user, canary in negative_tests:
+            with self.subTest("The collection should not be visible", user=user):
+                self.client.force_login(user)
+                response = self.client.get(url)
+                self.assertContains(
+                    response, self.collection_heading_canary, html=True, count=1
+                )
+                self.assertNotContains(response, canary, html=True)

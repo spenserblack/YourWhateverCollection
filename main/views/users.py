@@ -19,6 +19,7 @@ from django.utils.translation import gettext_lazy as _
 from django.views.generic import CreateView, DetailView
 
 from ..forms import UserRegisterForm
+from ..models import Collection as CollectionModel
 from ..models import User as UserModel
 
 
@@ -88,3 +89,21 @@ class UserProfileView(DetailView):
         if queryset is None:
             queryset = self.get_queryset()
         return get_object_or_404(queryset, **{self.username_field: username})
+
+    @override
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context["collections"] = self.get_collections(self.object)
+        return context
+
+    def get_collections(self, user: UserModel):
+        if not self.request.user.is_authenticated:
+            return user.collections.filter(
+                visibility=CollectionModel.VisibilityChoices.PUBLIC
+            )
+        # NOTE: We can simplify the query if the user is viewing their own profile.
+        if self.request.user == user:
+            return user.collections.all()
+        return user.collections.filter(
+            visibility=CollectionModel.VisibilityChoices.PUBLIC
+        ) | (user.collections.all() & self.request.user.collections.all())
