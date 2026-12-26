@@ -127,6 +127,14 @@ header {
   }
 }
 
+footer {
+  width: 100%;
+  padding: 0.5rem;
+  border-top: solid;
+  border-color: var(--primary);
+  border-width: 1px;
+}
+
 // NOTE Unset the default coloring set by browsers.
 a {
   color: unset;
