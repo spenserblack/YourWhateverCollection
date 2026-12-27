@@ -26,3 +26,8 @@ versions that have reached end-of-life, and within the range of Python versions
 supported by the currently used version of Django. To improve compatibility so
 that installs and upgrades "just work," the dependency version ranges may need
 to be tightened to ensure users don't have Python version support conflicts.
+
+## Releasing
+
+Update [`VERSION`](../VERSION). You can use [one of the scripts](../scripts/) to
+generate a release tag matching the contents of that file.
