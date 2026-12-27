@@ -24,6 +24,8 @@ named collections and dynamically defined stats for collections' items.
 3. Copy [`.env.example`](./.env.example) to `.env`
 4. Call `npm install`
 
+For more information, read [the contributing documentation](./CONTRIBUTING.md).
+
 ## AI Usage
 
 At the time of the first public release, _no AI,_ including but not limited to:
@@ -39,3 +41,5 @@ section should be updated.
 
 The intent of this section isn't to condemn AI users, but to ensure readers that
 this project is written and maintained by a real human.
+
+Refer to the [AI Policy](./AI_POLICY.md) for more information on this project's stance on AI.
