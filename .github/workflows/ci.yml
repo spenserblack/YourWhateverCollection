@@ -11,6 +11,9 @@ on:
 permissions:
   contents: read
 
+env:
+  NODE_VERSION: "24.x"
+
 jobs:
   ci:
     name: CI (Python ${{ matrix.python-version }})
@@ -40,7 +43,7 @@ jobs:
           cache: pip
       - uses: actions/setup-node@v7
         with:
-          node-version: "24.x"
+          node-version: ${{ env.NODE_VERSION }}
           cache: npm
       - name: Install Python dependencies
         run: pip install -r requirements.txt -r requirements-dev.txt
@@ -52,7 +55,29 @@ jobs:
         run: ./manage.py collectstatic --no-input
       - name: Test
         run: ./manage.py test
+  format:
+    name: Check format
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          cache: pip
+      - uses: actions/setup-node@v7
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+      # NOTE: See https://pre-commit.com/#github-actions-example
+      - name: set PY
+        run: echo "PY=$(python -VV | sha256sum | cut -d' ' -f1)" >> $GITHUB_ENV
+      - uses: actions/cache@v6
+        with:
+          path: ~/.cache/pre-commit
+          key: pre-commit|${{ env.PY }}|${{ hashFiles('.pre-commit-config.yaml') }}
+      - name: Install Python dependencies
+        run: pip install -r requirements.txt -r requirements-dev.txt
+      - name: Install Node.js dependencies
+        run: npm ci
       - name: Prettier
         run: npm run format-check
-      - name: Check pre-commit rules
-        run: pre-commit run --all-files
+      - uses: pre-commit/action@v3.0.1
