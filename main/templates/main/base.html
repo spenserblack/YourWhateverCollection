@@ -22,7 +22,7 @@
           <div class="column-medium-4">
             {% if request.user.is_authenticated %}
               <button type="button" id="account-controls-button" class="account-controls" popovertarget="account-controls" title="{% blocktranslate with user=request.user %}{{ user }}'s account controls"{% endblocktranslate %}>
-                <img src="{{ request.user.get_picture.url }}" alt="{% blocktranslate with user=request.user %}{{ user }}'s profile picture{% endblocktranslate %}" />
+                <img src="{{ request.user.get_thumbnail.url }}" alt="{% blocktranslate with user=request.user %}{{ user }}'s profile picture{% endblocktranslate %}" />
               </button>
               <ul popover="auto" id="account-controls">
                 <li><a href="{% url 'main:profile' %}">{% translate "Profile" %}</a></li>
