@@ -56,8 +56,10 @@ data = {
 
 ## Ownership / permissions
 
-This application uses Django's built-in permission models, but this is really intended
-for site administrators, not standard users. For standard users, permission is defined by
-ownership. A user owns a collection that they create, and any items within that collection.
+This application uses Django's built-in permission models, but this is really
+intended for site administrators, not standard users. For standard users,
+permission is defined by ownership. A user owns a collection that they create,
+and any items within that collection.
 
-If a user loses ownership to a collection, they should also lose ownership to any item within that collection.
+If a user loses ownership to a collection, they should also lose ownership to
+any item within that collection.
