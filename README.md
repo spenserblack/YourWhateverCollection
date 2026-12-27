@@ -1,5 +1,7 @@
 # YourWhateverCollection
 
+[![CI](https://github.com/spenserblack/YourWhateverCollection/actions/workflows/ci.yml/badge.svg)](https://github.com/spenserblack/YourWhateverCollection/actions/workflows/ci.yml)
+
 ## Description
 
 This is a Django application that you can use to make one or more collections
