@@ -3,26 +3,83 @@ name: CI
 on:
   push:
     branches:
-      - main
+      - trunk
   pull_request:
     branches:
-      - main
+      - trunk
 
 permissions:
   contents: read
 
+env:
+  NODE_VERSION: "24.x"
+
 jobs:
   ci:
-    name: CI
+    name: CI (Python ${{ matrix.python-version }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: true
+      matrix:
+        # NOTE: See https://docs.djangoproject.com/en/6.1/releases/6.0/
+        python-version:
+          - "3.12"
+          - "3.13"
+          - "3.14"
+    # NOTE: See .env.example
+    env:
+      YWC_SECRET_KEY: "django-insecure-q7$bmi4@e59$^(b3(76d)s=u@8=plvc8oauj1rw--dc5=ghwc4"
+      YWC_DATABASE_ENGINE: sqlite3
+      YWC_DATABASE_NAME: db.sqlite3
+      YWC_STATIC_ROOT: staticfiles
+      YWC_MEDIA_ROOT: media
+      YWC_LANGUAGE_CODE: en-us
+      YWC_TIME_ZONE: UTC
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: ${{ matrix.python-version }}
+          cache: pip
+      - uses: actions/setup-node@v7
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+      - name: Install Python dependencies
+        run: pip install -r requirements.txt -r requirements-dev.txt
+      - name: Install Node.js dependencies
+        run: npm ci
+      - name: Build CSS
+        run: npm run build-css
+      - name: Collect static files
+        run: ./manage.py collectstatic --no-input
+      - name: Test
+        run: ./manage.py test
+  format:
+    name: Check format
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-python@v7
         with:
           cache: pip
-      - name: Install dependencies
+      - uses: actions/setup-node@v7
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+      # NOTE: See https://pre-commit.com/#github-actions-example
+      - name: set PY
+        run: echo "PY=$(python -VV | sha256sum | cut -d' ' -f1)" >> $GITHUB_ENV
+      - uses: actions/cache@v6
+        with:
+          path: ~/.cache/pre-commit
+          key:
+            pre-commit|${{ env.PY }}|${{ hashFiles('.pre-commit-config.yaml') }}
+      - name: Install Python dependencies
         run: pip install -r requirements.txt -r requirements-dev.txt
-      - name: Test
-        run: ./manage.py test
+      - name: Install Node.js dependencies
+        run: npm ci
+      - name: Prettier
+        run: npm run format-check
       - name: Check pre-commit rules
         run: pre-commit run --all-files
