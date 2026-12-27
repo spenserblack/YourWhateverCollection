@@ -16,16 +16,16 @@ makes them easier to review, and additionally makes Git subcommands such as
 ### Authoring commit messages
 
 Commit messages should be informative. The title should give a general idea of
-*what* was changed, and an optional commit message body can provide more details.
-The title should be written in the
+_what_ was changed, and an optional commit message body can provide more
+details. The title should be written in the
 [imperative present tense](https://en.wikipedia.org/wiki/Imperative_mood). Each
-line should be 72 characters or less wide (some text editors will guide you to this
-limit automatically).
+line should be 72 characters or less wide (some text editors will guide you to
+this limit automatically).
 
 Strict commit message formats like
-[conventional commits](https://www.conventionalcommits.org/en/v1.0.0/) are allowed,
-but not required. You're not required to describe *where* the changes occurred,
-because that is typically evident from the commit diff.
+[conventional commits](https://www.conventionalcommits.org/en/v1.0.0/) are
+allowed, but not required. You're not required to describe _where_ the changes
+occurred, because that is typically evident from the commit diff.
 
 #### Examples
 

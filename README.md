@@ -42,4 +42,5 @@ section should be updated.
 The intent of this section isn't to condemn AI users, but to ensure readers that
 this project is written and maintained by a real human.
 
-Refer to the [AI Policy](./AI_POLICY.md) for more information on this project's stance on AI.
+Refer to the [AI Policy](./AI_POLICY.md) for more information on this project's
+stance on AI.
