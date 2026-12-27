@@ -25,6 +25,7 @@ jobs:
           - '3.14'
     # NOTE: See .env.example
     env:
+      YWC_SECRET_KEY: 'django-insecure-q7$bmi4@e59$^(b3(76d)s=u@8=plvc8oauj1rw--dc5=ghwc4'
       YWC_DATABASE_ENGINE: sqlite3
       YWC_DATABASE_NAME: db.sqlite3
       YWC_STATIC_ROOT: staticfiles
