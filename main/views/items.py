@@ -1,7 +1,7 @@
 __all__ = ("ItemCreateView", "ItemDetailView", "ItemUpdateView", "ItemDeleteView")
 
-from collections.abc import Iterable
-from typing import Any, Generator, override
+from collections.abc import Generator, Iterable
+from typing import Any, override
 
 from django.contrib import messages
 from django.contrib.auth.mixins import UserPassesTestMixin
