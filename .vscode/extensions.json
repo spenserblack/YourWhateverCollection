@@ -3,6 +3,7 @@
     "batisteo.vscode-django",
     "editorconfig.editorconfig",
     "github.vscode-github-actions",
+    "ms-vscode.powershell",
     "ms-python.python"
   ]
 }
