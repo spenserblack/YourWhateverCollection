@@ -1,0 +1,20 @@
+changelog:
+  exclude:
+    labels:
+      - "release:ignore"
+    authors:
+      - dependabot
+      - "dependabot[bot]"
+  categories:
+    - title: Breaking changes
+      labels:
+        - breaking
+    - title: New features
+      labels:
+        - enhancement
+    - title: Fixes
+      labels:
+        - bug
+    - title: Other changes
+      labels:
+        - "*"
