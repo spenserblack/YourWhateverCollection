@@ -6,14 +6,34 @@
     {% block head %}
       <meta charset="utf-8" />
       <link href="{% static 'css/main.css' %}" rel="stylesheet" />
-      <title>YourWhateverCollection | {% block title %}{% translate "Registration" %}{% endblock title %}</title>
+      <title>{% block title %}YourWhateverCollection{% endblock title %}</title>
     {% endblock head %}
   </head>
   <body>
     {% block body %}
+      <header>
+        <div class="row">
+          <div class="column-medium-8">
+            <nav>
+              <h1><a href="{% url 'main:index' %}">YourWhateverCollection</a></h1>
+              <a href="{% url 'main:collection-list' %}">{% translate "Collections" %}</a>
+            </nav>
+          </div>
+        </div>
+      </header>
       <main>
         {% block main %}{% endblock main %}
       </main>
+      <footer>
+        <div class="row">
+          <div class="column-small-6">
+            <p>Made with 🤢 by somebody</p>
+          </div>
+          <div class="column-small-6">
+            <p>{{ VERSION }}</p>
+          </div>
+        </div>
+      </footer>
     {% endblock body %}
   </body>
 </html>
