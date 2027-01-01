@@ -2,5 +2,5 @@ coverage>=7.16.0,<8
 django-coverage-plugin>=3.2.2,<4
 # NOTE: model-bakery drops compatibility for Django releases without a major version
 #       bump, so we'll stick to exact versions.
-model-bakery==1.24.1
+model-bakery==1.26.0
 pre-commit>=4.6.2,<5
