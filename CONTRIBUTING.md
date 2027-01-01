@@ -33,8 +33,8 @@ occurred, because that is typically evident from the commit diff.
 Return an error when a username is too long
 
 This fixes a 500 error that would be raised by the login form if the
-username was too long. The login page could break if the username was
-too long. This now returns an informative error message instead.
+username was too long. This now returns an informative error message
+instead.
 ```
 
 ```
