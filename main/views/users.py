@@ -2,7 +2,13 @@
 Account-related views.
 """
 
-__all__ = ("UserLoginView", "UserLogoutView", "UserRegisterView", "UserProfileView")
+__all__ = (
+    "UserLoginView",
+    "UserLogoutView",
+    "UserRegisterView",
+    "UserProfileView",
+    "UserPictureUploadView",
+)
 
 from typing import override
 
@@ -11,14 +17,15 @@ from django.contrib import auth
 
 # NOTE: See https://docs.djangoproject.com/en/6.0/topics/auth/default/#module-django.contrib.auth.views
 from django.contrib.auth import views as auth_views
+from django.contrib.auth.mixins import UserPassesTestMixin
 from django.contrib.messages.views import SuccessMessageMixin
 from django.http import HttpResponseRedirect
 from django.shortcuts import get_object_or_404
 from django.urls import reverse_lazy
 from django.utils.translation import gettext_lazy as _
-from django.views.generic import CreateView, DetailView
+from django.views.generic import CreateView, DetailView, FormView
 
-from ..forms import UserRegisterForm
+from ..forms import UserProfilePictureForm, UserRegisterForm
 from ..models import Collection as CollectionModel
 from ..models import User as UserModel
 
@@ -107,3 +114,43 @@ class UserProfileView(DetailView):
         return user.collections.filter(
             visibility=CollectionModel.VisibilityChoices.PUBLIC
         ) | (user.collections.all() & self.request.user.collections.all())
+
+
+class UserPictureUploadView(UserPassesTestMixin, FormView):
+    username_field = "username"
+    username_kwarg = "username"
+    context_object_name = "user"
+    form_class = UserProfilePictureForm
+    template_name = "main/user_profile_picture_form.html"
+
+    @override
+    def setup(self, request, *args, **kwargs):
+        super().setup(request, *args, **kwargs)
+        self.user = get_object_or_404(
+            UserModel, **{self.username_field: kwargs[self.username_kwarg]}
+        )
+
+    @override
+    def test_func(self):
+        return self.request.user == self.user
+
+    @override
+    def get_initial(self):
+        initial = super().get_initial()
+        initial["picture"] = self.user.picture
+        return initial
+
+    @override
+    def form_valid(self, form: UserProfilePictureForm):
+        self.user.set_picture(form.get_picture())
+        return super().form_valid(form)
+
+    @override
+    def get_success_url(self):
+        return self.user.get_absolute_url()
+
+    @override
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context[self.context_object_name] = self.user
+        return context

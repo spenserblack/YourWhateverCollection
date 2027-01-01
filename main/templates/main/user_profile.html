@@ -5,6 +5,9 @@
     <div class="column-large-4">
       <h2>{{ user }}</h2>
       <img class="profile-picture" src="{{ user.get_picture.url }}" alt="{% blocktranslate %}{{ user }}'s profile picture{% endblocktranslate %}" />
+      {% if request.user == user %}
+        <a class="button primary" href="{% url 'main:profile-picture-upload' user.username %}">{% translate "Change picture" %}</a>
+      {% endif %}
       <dl>
         <dt>{% translate "Username" %}</dt>
         <dd><a href="{{ user.get_absolute_url }}">{{ user.get_username }}</a></dd>

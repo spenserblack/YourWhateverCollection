@@ -20,6 +20,7 @@ __all__ = (
     "UserLogoutView",
     "UserRegisterView",
     "UserProfileView",
+    "UserPictureUploadView",
 )
 
 from django.views.generic import TemplateView
@@ -44,7 +45,13 @@ from .stat_definitions import (
     StatDefinitionDeleteView,
     StatDefinitionUpdateView,
 )
-from .users import UserLoginView, UserLogoutView, UserProfileView, UserRegisterView
+from .users import (
+    UserLoginView,
+    UserLogoutView,
+    UserPictureUploadView,
+    UserProfileView,
+    UserRegisterView,
+)
 
 
 class IndexView(TemplateView):

@@ -96,4 +96,9 @@ urlpatterns = (
     path("users/logout/", views.UserLogoutView.as_view(), name="logout"),
     path("users/", views.UserProfileView.as_view(), name="profile"),
     path("users/<str:username>/", views.UserProfileView.as_view(), name="profile"),
+    path(
+        "users/<str:username>/upload-picture/",
+        views.UserPictureUploadView.as_view(),
+        name="profile-picture-upload",
+    ),
 )

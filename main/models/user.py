@@ -12,9 +12,11 @@ from typing import override
 from django.contrib.auth.models import AbstractUser
 from django.contrib.auth.models import UserManager as BaseUserManager
 from django.core.files import File
+from django.core.validators import ValidationError
 from django.db import models
 from django.urls import reverse
 from django.utils import timezone
+from django.utils.translation import gettext
 from django.utils.translation import gettext_lazy as _
 from PIL import Image
 
@@ -85,8 +87,8 @@ class User(AbstractUser):
 
     PICTURE_WIDTH = 500
     PICTURE_HEIGHT = 500
+    PICTURE_FORMAT = "PNG"
     IDENTICON_PIXEL_SIZE = 50
-    IDENTICON_FORMAT = "PNG"
     picture = models.ImageField(
         _("picture"), blank=True, null=True, upload_to=picture_upload_to
     )
@@ -160,13 +162,62 @@ class User(AbstractUser):
         identicon, thumbnail = self.create_identicon()
         identicon_file = BytesIO()
         thumbnail_file = BytesIO()
-        identicon.save(identicon_file, self.IDENTICON_FORMAT)
-        thumbnail.save(thumbnail_file, self.IDENTICON_FORMAT)
+        identicon.save(identicon_file, self.PICTURE_FORMAT)
+        thumbnail.save(thumbnail_file, self.PICTURE_FORMAT)
         identicon_wrapper = File(identicon_file)
         thumbnail_wrapper = File(thumbnail_file)
-        self.identicon.save(f"identicon.{self.IDENTICON_FORMAT}", identicon_wrapper)
+        self.identicon.save(f"identicon.{self.PICTURE_FORMAT}", identicon_wrapper)
         self.identicon_thumbnail.save(
-            f"thumbnail.{self.IDENTICON_FORMAT}", thumbnail_wrapper
+            f"thumbnail.{self.PICTURE_FORMAT}", thumbnail_wrapper
+        )
+
+    @classmethod
+    def check_image(cls, image: Image.Image):
+        """
+        Checks if an image is large enough to be saved. Raises a ``ValidationError`` if
+        not.
+        """
+        if image.width < cls.PICTURE_WIDTH or image.height < cls.PICTURE_HEIGHT:
+            raise ValidationError(
+                gettext(
+                    "Profile picture's size must be at least %(width)sx%(height)s pixels"
+                )
+                % {"width": cls.PICTURE_WIDTH, "height": cls.PICTURE_HEIGHT},
+                code="invalid",
+            )
+
+    @classmethod
+    def clean_picture(cls, picture: Image.Image):
+        """
+        Asserts the minimum size of an image, and returns a copy resized and cropped to
+        the required bounds.
+        """
+        cls.check_image(picture)
+        width_padding = (picture.width - cls.PICTURE_WIDTH) / 2.0
+        height_padding = (picture.height - cls.PICTURE_HEIGHT) / 2.0
+        box = (
+            width_padding,
+            height_padding,
+            picture.width - width_padding,
+            picture.height - height_padding,
+        )
+        return picture.resize((cls.PICTURE_WIDTH, cls.PICTURE_HEIGHT), box=box)
+
+    def set_picture(self, source: Image.Image):
+        """
+        Sets the picture and thumbnail for this user from the source image.
+        """
+        picture = self.clean_picture(source)
+        thumbnail = self._make_thumbnail(picture)
+        picture_file = BytesIO()
+        thumbnail_file = BytesIO()
+        picture.save(picture_file, self.PICTURE_FORMAT)
+        thumbnail.save(thumbnail_file, self.PICTURE_FORMAT)
+        picture_wrapper = File(picture_file)
+        thumbnail_wrapper = File(thumbnail_file)
+        self.picture.save(f"picture.{self.PICTURE_FORMAT}", picture_wrapper)
+        self.picture_thumbnail.save(
+            f"thumbnail.{self.PICTURE_FORMAT}", thumbnail_wrapper
         )
 
     # NOTE: Unrequire the email field.

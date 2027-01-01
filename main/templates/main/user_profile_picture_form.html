@@ -1,0 +1,10 @@
+{% extends "main/user_base.html" %}
+{% load i18n %}
+{% block main %}
+  <form method="POST" enctype="multipart/form-data">
+    {{ form }}
+    {% csrf_token %}
+    <a class="button secondary" href="{{ user.get_absolute_url }}">{% translate "Back" context "navigation" %}</a>
+    <button type="submit" class="primary">{% translate "Upload" context "verb" %}</button>
+  </form>
+{% endblock main %}
