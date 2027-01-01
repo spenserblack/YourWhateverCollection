@@ -1,4 +1,4 @@
-coverage>=7.16.0,<8
+coverage>=7.18.1,<8
 django-coverage-plugin>=3.2.2,<4
 # NOTE: model-bakery drops compatibility for Django releases without a major version
 #       bump, so we'll stick to exact versions.
