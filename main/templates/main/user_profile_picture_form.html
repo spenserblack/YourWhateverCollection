@@ -5,6 +5,9 @@
     {{ form }}
     {% csrf_token %}
     <a class="button secondary" href="{{ user.get_absolute_url }}">{% translate "Back" context "navigation" %}</a>
+    {% if user.picture %}
+      <a class="button danger" href="{% url 'main:profile-picture-delete' user.username %}">{% translate "Delete" %}</a>
+    {% endif %}
     <button type="submit" class="primary">{% translate "Upload" context "verb" %}</button>
   </form>
 {% endblock main %}
