@@ -1,3 +1,4 @@
+from io import BytesIO
 from typing import override
 
 from django.conf import settings
@@ -6,6 +7,7 @@ from django.test import TestCase
 from django.urls import reverse, reverse_lazy
 from django.utils.html import format_html
 from model_bakery import baker
+from PIL import Image
 
 from main.views import UserModel
 
@@ -346,6 +348,27 @@ class TestUserProfilePictureUploadView(TestCase):
         response = self.client.get(self.url)
         self.assertEqual(response.status_code, 403)
 
+    def test_delete_button_visibility(self):
+        self.client.force_login(self.user)
+        canary = format_html(
+            '<a class="button danger" href="{url}">Delete</a>',
+            url=reverse(
+                "main:profile-picture-delete", kwargs={"username": self.user.username}
+            ),
+        )
+
+        with self.subTest("It should not show if the picture is not set"):
+            self.assertNotEqual(self.user.picture.name, "", "Prerequisite")
+            self.assertNotEqual(self.user.picture_thumbnail.name, "", "Prerequisite")
+            response = self.client.get(self.url)
+            self.assertNotContains(response, canary, html=True)
+
+        with self.subTest("It should show when the picture is set"):
+            picture = Image.open(BytesIO(assets.get_valid_profile_picture()))
+            self.user.set_picture(picture)
+            response = self.client.get(self.url)
+            self.assertContains(response, canary, html=True, count=1)
+
     # NOTE: See https://docs.djangoproject.com/en/dev/ref/forms/fields/#imagefield
     def test_post_valid_picture(self):
         self.client.force_login(self.user)
@@ -379,3 +402,39 @@ class TestUserProfilePictureUploadView(TestCase):
         self.assertContains(response, canary, html=True, count=1)
         self.assertEqual(self.user.picture.name, "")
         self.assertEqual(self.user.picture_thumbnail.name, "")
+
+
+class TestUserProfilePictureDeleteView(TestCase):
+    @override
+    def setUp(self):
+        super().setUp()
+        self.user = UserModel.objects.create_user("user")
+        picture = Image.open(BytesIO(assets.get_valid_profile_picture()))
+        self.user.set_picture(picture)
+        self.url = reverse(
+            "main:profile-picture-delete", kwargs={"username": self.user.username}
+        )
+
+    def test_anonymous_user(self):
+        response = self.client.get(self.url)
+        self.assertTrue(response.wsgi_request.user.is_anonymous, "Prerequisite")
+        self.assertRedirects(response, f"{settings.LOGIN_URL}?next={self.url}")
+
+    def test_not_the_same_user(self):
+        other_user = UserModel.objects.create_user("other-user")
+        self.client.force_login(other_user)
+        response = self.client.get(self.url)
+        self.assertEqual(response.status_code, 403)
+
+    def test_post(self):
+        self.assertNotEqual(self.user.picture.name, "", "Prerequisite")
+        self.assertNotEqual(self.user.picture_thumbnail.name, "", "Prerequisite")
+        self.client.force_login(self.user)
+        response = self.client.post(self.url)
+        self.user.refresh_from_db()
+
+        self.assertEqual(self.user.picture.name, "")
+        self.assertEqual(self.user.picture_thumbnail.name, "")
+
+        with self.subTest("It redirects to the user's page"):
+            self.assertRedirects(response, self.user.get_absolute_url())

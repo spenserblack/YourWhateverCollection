@@ -8,12 +8,13 @@ __all__ = (
     "UserRegisterView",
     "UserProfileView",
     "UserPictureUploadView",
+    "UserPictureDeleteView",
 )
 
 from typing import override
 
 from django.conf import settings
-from django.contrib import auth
+from django.contrib import auth, messages
 
 # NOTE: See https://docs.djangoproject.com/en/6.0/topics/auth/default/#module-django.contrib.auth.views
 from django.contrib.auth import views as auth_views
@@ -22,8 +23,9 @@ from django.contrib.messages.views import SuccessMessageMixin
 from django.http import HttpResponseRedirect
 from django.shortcuts import get_object_or_404
 from django.urls import reverse_lazy
+from django.utils.translation import gettext
 from django.utils.translation import gettext_lazy as _
-from django.views.generic import CreateView, DetailView, FormView
+from django.views.generic import CreateView, DetailView, FormView, TemplateView
 
 from ..forms import UserProfilePictureForm, UserRegisterForm
 from ..models import Collection as CollectionModel
@@ -148,6 +150,37 @@ class UserPictureUploadView(UserPassesTestMixin, FormView):
     @override
     def get_success_url(self):
         return self.user.get_absolute_url()
+
+    @override
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context[self.context_object_name] = self.user
+        return context
+
+
+class UserPictureDeleteView(UserPassesTestMixin, TemplateView):
+    username_field = "username"
+    username_kwarg = "username"
+    context_object_name = "user"
+    form_class = UserProfilePictureForm
+    template_name = "main/user_profile_picture_confirm_delete.html"
+
+    @override
+    def setup(self, request, *args, **kwargs):
+        super().setup(request, *args, **kwargs)
+        self.user = get_object_or_404(
+            UserModel, **{self.username_field: kwargs[self.username_kwarg]}
+        )
+
+    def post(self, request, *args, **kwargs):
+        self.user.picture.delete()
+        self.user.picture_thumbnail.delete()
+        messages.success(request, gettext("Deleted profile picture."))
+        return HttpResponseRedirect(self.user.get_absolute_url())
+
+    @override
+    def test_func(self):
+        return self.request.user == self.user
 
     @override
     def get_context_data(self, **kwargs):

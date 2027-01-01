@@ -101,4 +101,9 @@ urlpatterns = (
         views.UserPictureUploadView.as_view(),
         name="profile-picture-upload",
     ),
+    path(
+        "users/<str:username>/delete-picture/",
+        views.UserPictureDeleteView.as_view(),
+        name="profile-picture-delete",
+    ),
 )
